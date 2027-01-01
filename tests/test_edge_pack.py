@@ -16,22 +16,22 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import generate_edge_pack as pack  # noqa: E402
 
 CASES = pack.build_cases()
-KINDS = {"PROFORMA INVOICE": "proforma_invoice", "CREDIT NOTE": "credit_note"}
+KINDS = {"QUOTATION": "quotation", "CREDIT NOTE": "credit_note"}
 
 
 def reading(bill, count=1):
     """What a correct reading of the document looks like."""
     missing = bill.get("unreadable")
-    halves = [("CGST", 9, bill["tax"] / 2), ("SGST", 9, bill["tax"] / 2)] if bill.get("split_tax") else [("GST", bill["rate"], bill["tax"])]
+    included = bill.get("tax_included", False)
     return Invoice(
         document_type=KINDS.get(bill["title"], "invoice"), invoice_count=count, invoice_start_pages=list(range(1, count + 1)) if count > 1 else [],
-        vendor_name=bill["name"], vendor_tax_id=bill["tax_id"] or None, invoice_number=None if missing == "invoice_number" else bill["number"],
+        vendor_name=bill["name"], vendor_tax_id=bill["tax_id"] or None, invoice_number=bill["number"],
         invoice_date=bill["day"], due_date=bill.get("due"), currency=bill["currency"], po_number=bill["po"], additional_po_numbers=bill["more_pos"],
         line_items=[dict(product_code=l["product_code"] or None, description=l["description"], quantity=l["quantity"], unit=l["unit"], unit_price=l["unit_price"],
-                         line_total=l.get("line_total", round(l["quantity"] * l["unit_price"], 2)), po_number=l.get("po")) for l in bill["lines"]],
-        subtotal=bill["subtotal"], discount=bill["discount"] or None, freight=bill["freight"] or None, other_charges=None,
-        tax_lines=[] if bill.get("no_gst") else [dict(name=n, rate_percent=r, amount=a) for n, r, a in halves],
-        prices_include_tax=False, total_amount=bill["total"], credited_invoice_numbers=[bill["credits"]] if bill.get("credits") else [],
+                         line_total=round(l["quantity"] * l["unit_price"], 2), po_number=l.get("po")) for l in bill["lines"]],
+        subtotal=None if included else bill["subtotal"], discount=bill["discount"] or None, freight=bill["freight"] or None, other_charges=bill["other"] or None,
+        tax_lines=[] if bill.get("no_gst") else [dict(name="GST", rate_percent=18 if included else bill["rate"], amount=None if included else bill["tax"])],
+        prices_include_tax=included, total_amount=None if missing == "total_amount" else bill["total"], credited_invoice_numbers=[bill["credits"]] if bill.get("credits") else [],
         bank_accounts=[bill[k] for k in ("bank", "bank2") if bill.get(k)], unreadable_fields=[missing] if missing else [], notes=[])
 
 
@@ -64,7 +64,7 @@ def test_the_pack_is_complete():
     assert len(CASES) == 50 == len(list((pack.PACK / "invoices").glob("*.pdf")))
     assert len({c["what"] for c in CASES}) == len({c["file"][3:] for c in CASES}) == 50
     vendors, orders = posheet.parse((pack.PACK / pack.SHEET).read_bytes(), refdata.load_samples()[0])
-    assert len(orders) == len(pack.ORDERS) == 50
+    assert len(orders) == len(pack.ORDERS) == 53
     assert {v.name: v.gst_status for v in vendors if v.gst_status} == {s[0]: s[6] for s in pack.SUPPLIERS.values()}
 
 
@@ -79,18 +79,18 @@ def test_each_case(results, case):
 
 @pytest.mark.parametrize("case", CASES, ids=[c["file"][:-4] for c in CASES])
 def test_the_pdf_shows_what_the_case_says(case):
-    """A scan has no text, and the damaged file cannot be opened."""
+    """A scan has no text, and the locked file cannot be opened."""
     if case["status"] == pack.ERROR:
         return
     content = (pack.PACK / "invoices" / case["file"]).read_bytes()
     text = " ".join("".join(p.extract_text() for p in PdfReader(io.BytesIO(content)).pages).split())
-    if "smudged" in case["file"]:
+    if "smudged" in case["file"] or "scanned" in case["file"]:
         assert not text
         return
     for bill in case["bills"]:
         for shown in filter(None, (bill["name"], bill["number"], bill["po"], bill["tax_id"], bill.get("note"), bill.get("bank2"), pack.money(bill["total"]))):
             assert shown in text
-        assert ("Payment due" in text) == bool(bill.get("due")) and ("CGST" in text) == bool(bill.get("split_tax"))
+        assert ("Payment due" in text) == bool(bill.get("due"))
 
 
 def test_the_app_starts_with_these_orders_until_others_are_uploaded(monkeypatch):

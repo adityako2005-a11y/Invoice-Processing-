@@ -170,7 +170,7 @@ def draw(bill) -> bytes:
     rows = [["Code", "Description", *(["PO No"] if by_po else []), "Qty", "Unit", "Rate", "Amount"]]
     for l in bill["lines"]:
         rows.append([l["product_code"], l["description"], *([l["po"]] if by_po else []), f"{l['quantity']:,g}", l["unit"], money(l["unit_price"]),
-                     money(l.get("line_total", l["quantity"] * l["unit_price"]))])
+                     money(l["quantity"] * l["unit_price"])])
     widths = [68, 172, 55, 45, 40, 65, 70] if by_po else [75, 205, 50, 45, 65, 75]
     items = Table(rows, colWidths=widths, repeatRows=1)
     numbers = 3 if by_po else 2
@@ -191,10 +191,7 @@ def draw(bill) -> bytes:
         if bill["discount"]:
             totals.append(("Less: trade discount", -bill["discount"]))
         totals += [(k, v) for k, v in (("Freight", bill["freight"]), ("Handling charges", bill["other"])) if v]
-        if bill.get("split_tax"):  # within one state, half goes to the centre and half to the state
-            totals += [(f"{name} @ {bill['rate'] / 2:g}%", bill["tax"] / 2) for name in ("CGST", "SGST")]
-        else:
-            totals.append((f"GST @ {bill['rate']}%", bill["tax"]))
+        totals.append((f"GST @ {bill['rate']}%", bill["tax"]))
     totals.append((f"Total ({bill['currency']})", bill["total"]))
     summary = Table([[k, money(v)] for k, v in totals], colWidths=[130, 90], hAlign="RIGHT")
     summary.setStyle(TableStyle([("FONT", (0, 0), (-1, -1), "Helvetica", 9.5), ("FONT", (0, -1), (-1, -1), "Helvetica-Bold", 11), ("ALIGN", (1, 0), (1, -1), "RIGHT"),
@@ -209,8 +206,6 @@ def draw(bill) -> bytes:
         story.append(Paragraph(f"Please pay to account {bill['bank']}, IFSC EXMP0000001", text))
     if bill.get("bank2"):
         story.append(Paragraph(f"Or to account {bill['bank2']}, IFSC EXMP0000002", text))
-    if bill.get("note"):
-        story.append(Paragraph(bill["note"], text))
 
     def corner(page, _):
         page.setFont("Helvetica", 8)

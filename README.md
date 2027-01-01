@@ -116,9 +116,10 @@ host restart may remove it.
 
 ### Edge case pack
 
-`edge_pack/` holds 50 purchase orders, 50 invoices that each test something different, and `test_cases.xlsx`, which lists the
+`edge_pack/` holds 53 purchase orders, 50 invoices that each test something different, and `test_cases.xlsx`, which lists the
 expected result of each. Its purchase orders are what the app starts with, so nothing needs uploading. Process the invoices in
-number order with the approval rules in Settings at their defaults: cases 10, 47, 49 and 50 depend on earlier ones.
+number order with the approval rules in Settings at their defaults: cases 4, 37, 38, 39, 49 and 50 depend on earlier
+ones. Cases 1 to 40 test the same things as cases 1 to 40 of the test pack below, and the last ten are new.
 `scripts/generate_edge_pack.py` creates it again.
 
 To use the invoices in `samples/` instead, upload `data/purchase_orders.xlsx` on the Purchase Orders page.
