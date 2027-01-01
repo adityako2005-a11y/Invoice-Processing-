@@ -407,10 +407,15 @@ button.trow { cursor: pointer; transition: background var(--quick); }
   animation: slide 1.5s ease-in-out infinite; }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 /* Loading: covers the page when it is opened or refreshed, until it is ready */
-.opening { position: fixed; inset: 0; z-index: 1000000; display: flex; flex-direction: column; align-items: center; justify-content: center;
-           gap: 14px; background: var(--page); color: var(--muted); font-size: 14px; }
-.opening strong { color: var(--ink); font-size: 20px; font-weight: 600; }
-.opening .bar { position: relative; width: 200px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); }
+.opening { position: fixed; inset: 0; z-index: 1000000; display: flex; align-items: center; justify-content: center;
+           background: linear-gradient(160deg, var(--accent-soft), var(--page) 55%, var(--busy-bg)); color: var(--muted); font-size: 14px; }
+.opening > div { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(380px, calc(100vw - 32px)); padding: 36px 24px;
+                 background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+                 box-shadow: 0 18px 44px color-mix(in srgb, var(--accent) 14%, transparent); }
+.opening .logo { width: 60px; height: 60px; margin-bottom: 12px; border-radius: 14px; font-size: 34px;
+                 background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 78%, white), var(--accent)); }
+.opening strong { color: var(--ink); font-size: 20px; font-weight: 600; text-align: center; }
+.opening .bar { position: relative; width: 200px; margin-top: 16px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); }
 .opening .bar::after {
   content: ""; position: absolute; left: 0; top: 0; height: 100%; width: 35%; background: var(--accent); animation: slide 1.3s ease-in-out infinite; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
