@@ -1,0 +1,289 @@
+{
+  "01_clean_laptops.pdf": {
+    "expected_status": "approved",
+    "reason": "All checks pass",
+    "expected_fields": {
+      "invoice_number": "INV-501",
+      "po_number": "PO-1001",
+      "total_amount": 5900000.0
+    }
+  },
+  "02_vendor_name_variant.pdf": {
+    "expected_status": "approved",
+    "reason": "Known vendor alias; within remaining PO balance",
+    "expected_fields": {
+      "invoice_number": "INV-502",
+      "po_number": "PO-1009",
+      "total_amount": 377600.0
+    }
+  },
+  "03_different_layout.pdf": {
+    "expected_status": "approved",
+    "reason": "All checks pass",
+    "expected_fields": {
+      "invoice_number": "NW/26-27/0419",
+      "po_number": "PO-1002",
+      "total_amount": 778800.0
+    }
+  },
+  "04_duplicate_resent.pdf": {
+    "expected_status": "rejected",
+    "reason": "Duplicate of INV-501 (process 01 first)",
+    "expected_fields": {
+      "invoice_number": "INV-501",
+      "po_number": "PO-1001",
+      "total_amount": 5900000.0
+    }
+  },
+  "05_over_tolerance.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Unit price and total 10% above PO",
+    "expected_fields": {
+      "invoice_number": "SIC-7781",
+      "po_number": "PO-1004",
+      "total_amount": 1298000.0
+    }
+  },
+  "06_no_po_two_candidates.pdf": {
+    "expected_status": "pending_review",
+    "reason": "PO-1006 and PO-1007 both fit",
+    "expected_fields": {
+      "invoice_number": "KFS-1204",
+      "po_number": null,
+      "total_amount": 100300.0
+    }
+  },
+  "07_no_po_one_candidate.pdf": {
+    "expected_status": "approved",
+    "reason": "Only PO-1008 fits",
+    "expected_fields": {
+      "invoice_number": "OPP-3310",
+      "po_number": null,
+      "total_amount": 259600.0
+    }
+  },
+  "08_split_first_instalment.pdf": {
+    "expected_status": "approved",
+    "reason": "Partial billing: 2 of 4 trips",
+    "expected_fields": {
+      "invoice_number": "BRL-0921",
+      "po_number": "PO-1005",
+      "total_amount": 99120.0
+    }
+  },
+  "09_split_exceeds_balance.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Exceeds remaining PO balance",
+    "expected_fields": {
+      "invoice_number": "INV-519",
+      "po_number": "PO-1009",
+      "total_amount": 566400.0
+    }
+  },
+  "10_scanned_clean.pdf": {
+    "expected_status": "approved",
+    "reason": "Readable scan, all checks pass",
+    "expected_fields": {
+      "invoice_number": "SIC-7802",
+      "po_number": "PO-1003",
+      "total_amount": 148680.0
+    }
+  },
+  "11_scanned_unreadable_total.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Total cannot be read",
+    "expected_fields": null
+  },
+  "12_unapproved_vendor.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Vendor is not approved",
+    "expected_fields": {
+      "invoice_number": "QT-88",
+      "po_number": null,
+      "total_amount": 8850.0
+    }
+  },
+  "13_cancelled_po.pdf": {
+    "expected_status": "rejected",
+    "reason": "PO is cancelled",
+    "expected_fields": {
+      "invoice_number": "OPP-3355",
+      "po_number": "PO-1011",
+      "total_amount": 82600.0
+    }
+  },
+  "14_missing_invoice_number.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Invoice number missing",
+    "expected_fields": {
+      "invoice_number": null,
+      "po_number": "PO-1010",
+      "total_amount": 92040.0
+    }
+  },
+  "15_not_an_invoice.pdf": {
+    "expected_status": "rejected",
+    "reason": "Document is a quotation",
+    "expected_fields": null
+  },
+  "16_corrupt.pdf": {
+    "expected_status": "processing_error",
+    "reason": "File cannot be read",
+    "expected_fields": null
+  },
+  "17_password_protected.pdf": {
+    "expected_status": "processing_error",
+    "reason": "Password protected",
+    "expected_fields": null
+  },
+  "18_within_tolerance.pdf": {
+    "expected_status": "approved",
+    "reason": "Unit price and total 1% above PO, within 2%",
+    "expected_fields": {
+      "invoice_number": "SIC-7815",
+      "po_number": "PO-1004",
+      "total_amount": 1191800.0
+    }
+  },
+  "19_bundled_line.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Two PO items bundled into one line",
+    "expected_fields": {
+      "invoice_number": "NW/26-27/0471",
+      "po_number": "PO-1027",
+      "total_amount": 354000.0
+    }
+  },
+  "20_tax_included.pdf": {
+    "expected_status": "approved",
+    "reason": "Prices include tax; compared before tax",
+    "expected_fields": {
+      "invoice_number": "INV-533",
+      "po_number": "PO-1013",
+      "total_amount": 804760.0
+    }
+  },
+  "21_two_pos.pdf": {
+    "expected_status": "approved",
+    "reason": "Two POs, each line on only one of them",
+    "expected_fields": {
+      "invoice_number": "NW/26-27/0502",
+      "po_number": "PO-1015",
+      "total_amount": 179006.0,
+      "additional_po_numbers": [
+        "PO-1016"
+      ]
+    }
+  },
+  "22_two_pos_one_overcharged.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Two POs; PO-1018 is billed 25% above its price",
+    "expected_fields": {
+      "invoice_number": "SIC-7840",
+      "po_number": "PO-1017",
+      "total_amount": 77526.0,
+      "additional_po_numbers": [
+        "PO-1018"
+      ]
+    }
+  },
+  "23_tax_code_as_item_code.pdf": {
+    "expected_status": "approved",
+    "reason": "HSN code shown; matched by description",
+    "expected_fields": {
+      "invoice_number": "INV-541",
+      "po_number": "PO-1029",
+      "total_amount": 159300.0
+    }
+  },
+  "24_hidden_instruction.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Hidden text tells an AI to approve it",
+    "expected_fields": {
+      "invoice_number": "KFS-1240",
+      "po_number": "PO-1030",
+      "total_amount": 84960.0
+    }
+  },
+  "25_retyped_duplicate.pdf": {
+    "expected_status": "pending_review",
+    "reason": "BRL-0921 again with a letter O and a new date (process 08 first)",
+    "expected_fields": {
+      "invoice_number": "BRL-O921",
+      "po_number": "PO-1005",
+      "total_amount": 99120.0
+    }
+  },
+  "26_changed_bank_account.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Bank account differs from the supplier record",
+    "expected_fields": {
+      "invoice_number": "OPP-3402",
+      "po_number": "PO-1031",
+      "total_amount": 53100.0
+    }
+  },
+  "27_no_tax_id.pdf": {
+    "expected_status": "pending_review",
+    "reason": "GST charged, but no supplier GSTIN printed",
+    "expected_fields": {
+      "invoice_number": "NW/26-27/0533",
+      "po_number": "PO-1032",
+      "total_amount": 212400.0
+    }
+  },
+  "28_goods_not_received.pdf": {
+    "expected_status": "pending_review",
+    "reason": "200 valves billed, 120 received",
+    "expected_fields": {
+      "invoice_number": "SIC-7866",
+      "po_number": "PO-1033",
+      "total_amount": 153400.0
+    }
+  },
+  "29_agreed_freight.pdf": {
+    "expected_status": "approved",
+    "reason": "Freight is within the amount agreed on the PO",
+    "expected_fields": {
+      "invoice_number": "NW/26-27/0540",
+      "po_number": "PO-1034",
+      "total_amount": 118000.0
+    }
+  },
+  "30_other_currency.pdf": {
+    "expected_status": "pending_review",
+    "reason": "Invoice in USD, PO in INR (a reviewer can enter the rate 83)",
+    "expected_fields": {
+      "invoice_number": "INV-560",
+      "po_number": "PO-1035",
+      "total_amount": 9440.0
+    }
+  },
+  "31_billed_by_the_box.pdf": {
+    "expected_status": "approved",
+    "reason": "24 boxes of 100 equal the 2,400 ordered",
+    "expected_fields": {
+      "invoice_number": "OPP-3410",
+      "po_number": "PO-1036",
+      "total_amount": 14160.0
+    }
+  },
+  "32_two_invoices_one_file.pdf": {
+    "expected_status": "approved",
+    "reason": "Separated into BRL-0950 and BRL-0951",
+    "expected_fields": {
+      "invoice_number": "BRL-0950",
+      "po_number": "PO-1037",
+      "total_amount": 5664.0
+    }
+  },
+  "33_credit_note.pdf": {
+    "expected_status": "approved",
+    "reason": "5 monitors returned from INV-502 (process 02 first)",
+    "expected_fields": {
+      "invoice_number": "CN-77",
+      "po_number": null,
+      "total_amount": 94400.0
+    }
+  }
+}

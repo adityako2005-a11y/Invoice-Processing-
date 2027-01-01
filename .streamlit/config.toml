@@ -1,0 +1,64 @@
+[server]
+# Megabytes. Keep in step with MAX_FILE_BYTES in apkit/policy.py.
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# Design tokens for Streamlit's own widgets. style.css holds the same colours for our HTML pieces.
+# Light only.
+[theme]
+base = "light"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+primaryColor = "#0B5D52"
+# White, so tables and charts match the cards. style.css makes the page itself #F6F7F9.
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F7F9"
+textColor = "#161C2B"
+linkColor = "#0B5D52"
+borderColor = "#E1E5EA"
+greenColor = "#8CCBAA"
+orangeColor = "#F2C873"
+redColor = "#EBA3A5"
+blueColor = "#9CC0EA"
+yellowColor = "#F2DC7A"
+yellowBackgroundColor = "#FFF4C4"
+yellowTextColor = "#5E4B05"
+grayColor = "#A3ACBD"
+violetColor = "#B9A9E6"
+greenBackgroundColor = "#DDF2E6"
+greenTextColor = "#17603F"
+orangeBackgroundColor = "#FDEBC8"
+orangeTextColor = "#6E4508"
+redBackgroundColor = "#FCDCDF"
+redTextColor = "#86202A"
+blueBackgroundColor = "#DCE9FB"
+blueTextColor = "#174A7C"
+violetBackgroundColor = "#E5DEFA"
+violetTextColor = "#3F2A7A"
+grayBackgroundColor = "#ECEFF5"
+grayTextColor = "#4B556A"
+baseRadius = "6px"
+baseFontSize = 14
+headingFontSizes = ["22px", "18px", "16px", "14px", "14px", "13px"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+metricValueFontSize = "24px"
+metricValueFontWeight = 600
+dataframeBorderColor = "#EBEEF2"
+dataframeHeaderBackgroundColor = "#F6F7F9"
+dataframeHeaderTextColor = "#566074"
+paddingTop = "1.25rem"
+paddingBottom = "2rem"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F7F9"
+textColor = "#161C2B"
+borderColor = "#E1E5EA"
+orangeBackgroundColor = "#FBE9C6"
+orangeTextColor = "#6E4508"
+paddingTop = "0rem"

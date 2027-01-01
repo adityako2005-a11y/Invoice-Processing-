@@ -1,0 +1,29 @@
+/* The Dark palette: light text on deep slate, with mint for actions. Read after style.css. */
+:root {
+  --accent: #5CC2AE; --accent-soft: #1B3A36; --accent-ink: #A6E3D6;
+  --page: #0F1417;   --surface: #182025; --subtle: #212B31;  --line: #2F3B42; --hover: #1D272C;
+  --ink: #E8EDEF;    --muted: #A3B0B8;
+  --good: #4FA97C;   --good-ink: #9ADDB9;   --good-bg: #1A3328;   --good-edge: #2F5C47;
+  --warn: #D9A441;   --warn-ink: #F2CD86;   --warn-bg: #3A2D14;   --warn-edge: #66501F; --warn-spot: #A86A0C;
+  --bad: #D9696D;    --bad-ink: #F3A9AB;    --bad-bg: #3B1D20;    --bad-edge: #6B3236;
+  --busy: #5E97D6;   --busy-ink: #A9CCF3;   --busy-bg: #1A2C41;   --busy-edge: #2F4D6E;
+  --violet: #9381CF; --violet-ink: #CBBFF2; --violet-bg: #2A2440; --violet-edge: #463C69;
+  --quiet: #6B7885;  --quiet-ink: #B4C0C8;  --quiet-bg: #252F36;  --quiet-edge: #3A464E;
+  --teal: #4FB3A5;   --teal-ink: #9ADFD3;   --teal-bg: #17332F;
+  --yellow-bg: #3A3415; --yellow-ink: #EBDD92;
+  --band: #17302D;   --band-edge: #2A4F49;  --band-hover: #21423D; --strong-edge: #3B7A6E; --drop-edge: #3F6F67;
+  --good-line: #2F5C47; --bad-tint: #3B1D20; --busy-tint: #1A2C41; --teal-edge: #2C5751;
+  --hero-ink: #B5D3CC;  --empty-ink: #6F93BA; --off-ink: #7FA39C; --track: #3A474F; --canvas: #11181B; --ghost: #2C383F;
+  --on-good: #0D1F17;   --on-bad: #2A0C0D;    --on-warn: #2A1C02; --on-busy: #0C1A2B;
+  color-scheme: dark;
+}
+/* Words on the mint are dark */
+.logo, .st-key-tracepanel [role="tab"][aria-selected="true"] p,
+[data-testid="stMultiSelectTagsContainer"] [data-tag], [data-testid="stMultiSelectTagsContainer"] [data-tag] *,
+[data-testid="stPopoverButton"][kind="primary"] :is(p, span), [data-testid^="stBaseButton-primary"]:not(:disabled), [data-testid^="stBaseButton-primary"]:not(:disabled) :is(p, span) { color: #0E1A17 !important; }
+/* The PDF itself stays white, so its marks keep their light-page colours */
+.spot, .pin, .num, .spotkey li { --tone: #B3383D; }
+:is(.spot, .pin, .num, .spotkey li).warning { --tone: var(--warn-spot); }
+.spot.read { --tone: #0B5D52; }
+/* The category cards without the white wave */
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button { background: var(--fill) !important; }

@@ -1,0 +1,14 @@
+# Versions the app was tested with (Python 3.12)
+anthropic==2.25.0
+streamlit==1.69.0
+pydantic==2.14.4
+pypdf==7.4.2
+openpyxl==3.1.5
+pypdfium2==5.16.1
+pillow==13.0.0
+psycopg[binary]==3.3.11
+psycopg-pool==3.3.4
+
+# Only needed to generate the sample PDFs and run tests
+reportlab==5.2.0
+pytest==9.2.0

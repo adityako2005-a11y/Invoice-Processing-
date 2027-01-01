@@ -1,0 +1,68 @@
+[
+  {
+    "vendor_id": "V001",
+    "name": "ABC Technologies Pvt Ltd",
+    "aliases": [
+      "ABC Technologies Private Limited"
+    ],
+    "tax_id": "27AAAAA0001A1Z5",
+    "status": "approved",
+    "bank_account": "50200000111101"
+  },
+  {
+    "vendor_id": "V002",
+    "name": "Northwind Office Supplies LLP",
+    "aliases": [],
+    "tax_id": "29BBBBB0002B1Z4",
+    "status": "approved",
+    "bank_account": "50200000222201"
+  },
+  {
+    "vendor_id": "V003",
+    "name": "Sharda Industrial Components Ltd",
+    "aliases": [],
+    "tax_id": "24CCCCC0003C1Z3",
+    "status": "approved",
+    "bank_account": "50200000333301"
+  },
+  {
+    "vendor_id": "V004",
+    "name": "BlueRiver Logistics Pvt Ltd",
+    "aliases": [],
+    "tax_id": "33DDDDD0004D1Z2",
+    "status": "approved",
+    "bank_account": "50200000444401"
+  },
+  {
+    "vendor_id": "V005",
+    "name": "Kestrel Facility Services",
+    "aliases": [],
+    "tax_id": "07EEEEE0005E1Z1",
+    "status": "approved",
+    "bank_account": "50200000555501"
+  },
+  {
+    "vendor_id": "V006",
+    "name": "Orchid Print and Packaging",
+    "aliases": [],
+    "tax_id": "19FFFFF0006F1Z9",
+    "status": "approved",
+    "bank_account": "50200000666601"
+  },
+  {
+    "vendor_id": "V007",
+    "name": "Quickfix Traders",
+    "aliases": [],
+    "tax_id": "09GGGGG0007G1Z8",
+    "status": "unapproved",
+    "bank_account": "50200000777701"
+  },
+  {
+    "vendor_id": "V008",
+    "name": "Meridian Metals Pvt Ltd",
+    "aliases": [],
+    "tax_id": "36HHHHH0008H1Z7",
+    "status": "blocked",
+    "bank_account": "50200000888801"
+  }
+]

@@ -1,0 +1,46 @@
+/* The Solid palette: navy for actions, and full-strength colours for outcomes. Read after style.css. */
+:root {
+  --accent: #1F4373; --accent-soft: #E6ECF4; --accent-ink: #15305A;
+  --page: #F4F5F7;   --surface: #FFFFFF; --subtle: #EEF1F5;  --line: #D8DDE5; --hover: #F6F8FA;
+  --ink: #131B2A;    --muted: #505B6E;
+  --good: #3F9A72;   --good-ink: #1F6B4A;   --good-bg: #E6F2EC;   --good-edge: #A9D0BD;
+  --warn: #D0902A;   --warn-ink: #7F5200;   --warn-bg: #FBF0DC;   --warn-edge: #E3C48D; --warn-spot: #8F5D00;
+  --bad: #A83532;    --bad-ink: #9A2C2A;    --bad-bg: #F9E8E7;    --bad-edge: #DDA9A6;
+  --busy: #2F6DB5;   --busy-ink: #1F4F87;   --busy-bg: #E4EDF8;   --busy-edge: #A9C4E4;
+  --violet: #6B5596; --violet-ink: #4E3C75; --violet-bg: #EDE9F5; --violet-edge: #C2B6DB;
+  --quiet: #9AA3B2;  --quiet-ink: #4B5568;  --quiet-bg: #ECEFF3;  --quiet-edge: #C6CCD6;
+  --teal: #1F7A7A;   --teal-ink: #155E5E;   --teal-bg: #E0F0F0;
+  --yellow-bg: #FBF0DC; --yellow-ink: #7F5200;
+  --band: #E9EEF5;   --band-edge: #B9C7DA;  --band-hover: #D5DFEC; --strong-edge: #7F9CC0; --drop-edge: #9DB1CC;
+  --good-line: #A9D0BD; --bad-tint: #F9E8E7; --busy-tint: #E4EDF8; --teal-edge: #9CCACA;
+  --hero-ink: #3A4A63;  --empty-ink: #6F8DB3; --off-ink: #5F7391; --track: #C6CCD6; --canvas: #E9EDF2; --ghost: #DDE3EB;
+  --on-good: #FFFFFF;   --on-bad: #FFFFFF;    --on-warn: #FFFFFF; --on-busy: #FFFFFF;
+}
+/* A dark sidebar */
+[data-testid="stSidebar"] { --ink: #FFFFFF; --muted: #A9B6C9; --accent: #FFFFFF; --accent-ink: #FFFFFF; --page: #1F3553; --band: #2A4468; }
+[data-testid="stSidebar"] .logo { background: #FFFFFF; color: #172A45; }
+[data-testid="stSidebar"] [class*="st-key-nav"] a p { color: #DCE3EC; }
+[data-testid="stSidebar"] [class*="st-key-navon_"] a p { color: #FFFFFF; }
+[data-testid="stSidebar"] > div:first-child { background: none; }
+.mailbox .letter { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 52'%3E%3Cellipse cx='36' cy='34' rx='35' ry='17' fill='%23DCE5F0'/%3E%3Cpath d='M16 22 36 8l20 14v22H16z' fill='%231F4373'/%3E%3Crect x='22' y='5' width='28' height='30' rx='2' fill='%23fff' stroke='%23B9C7DA'/%3E%3Cpath d='M27 12h18M27 17h18M27 22h11' stroke='%235B84B8' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16 23l20 13 20-13v19a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z' fill='%235B84B8'/%3E%3Cpath d='M17 44l14-11M55 44 41 33' stroke='%231F4373' stroke-width='1.500' stroke-linecap='round'/%3E%3C/svg%3E"); }
+/* The category cards are filled */
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button { --fill: #1F6B4A; --edge: #1F6B4A; --on: #FFFFFF; background: var(--fill) !important; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button p { color: #FFFFFF; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(1) { --fill: #1F4373; --edge: #1F4373; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(2) { --fill: #2F6DB5; --edge: #2F6DB5; --on: #FFFFFF; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(3) { --fill: #8F5D00; --edge: #8F5D00; --on: #FFFFFF; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(5) { --fill: #A83532; --edge: #A83532; --on: #FFFFFF; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(6) { --fill: #6B5596; --edge: #6B5596; --on: #FFFFFF; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(7) { --fill: #5B6577; --edge: #5B6577; --on: #FFFFFF; }
+.st-key-queue_category button:nth-of-type(4) { --fill: #1F7A7A; --edge: #1F7A7A; --on: #FFFFFF; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button[aria-checked="true"] { border: 2px solid #FFFFFF !important; box-shadow: 0 0 0 2px var(--fill); }
+/* Statuses are filled */
+.regrow .state .tag, .badge { color: #FFFFFF !important; background: var(--full) !important; }
+.tag.green, .badge.approved { --full: #1F6B4A; }
+.tag.orange, .badge.pending_review { --full: #8F5D00; }
+.tag.red, .badge:is(.rejected, .processing_error) { --full: #A83532; }
+.tag:is(.gray, .blue, .violet, .yellow) { --full: #5B6577; }
+[class*="st-key-state_approved_"] button { --fill: #1F6B4A; --edge: #1F6B4A; --on: #FFFFFF; }
+[class*="st-key-state_pending_review_"] button { --fill: #8F5D00; --edge: #8F5D00; --on: #FFFFFF; }
+[class*="st-key-state_rejected_"] button { --fill: #A83532; --edge: #A83532; --on: #FFFFFF; }
+[class*="st-key-state_processing_error_"] button { --fill: #5B6577; --edge: #5B6577; --on: #FFFFFF; }

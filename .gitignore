@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.streamlit/secrets.toml
+runs.db
+uploaded_purchase_orders*
+# Personal notes for the video and interview
+DEMO_SCRIPT.md
+# Copies of processed invoices
+documents/
