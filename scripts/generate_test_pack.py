@@ -160,7 +160,7 @@ def draw(bill) -> bytes:
     credit = bill.get("credits")
     meta = [("Credit Note No" if credit else "Quotation Ref" if bill["title"] == "QUOTATION" else labels[0], bill["number"] or "&nbsp;"),
             ("Date" if credit else labels[1], date.fromisoformat(bill["day"]).strftime(day_style)),
-            (labels[2], ", ".join(filter(None, [bill["po"], *bill["more_pos"]]))), ("Against Invoice", credit), ("Currency", bill["currency"])]
+            ("Payment due", bill.get("due") and date.fromisoformat(bill["due"]).strftime(day_style)), (labels[2], ", ".join(filter(None, [bill["po"], *bill["more_pos"]]))), ("Against Invoice", credit), ("Currency", bill["currency"])]
     facts = [Paragraph(bill["title"], title)] + [Paragraph(f"{k}: <b>{v}</b>", right) for k, v in meta if v]
     head = Table([[issuer, facts]], colWidths=[290, 225])
     head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
@@ -170,7 +170,7 @@ def draw(bill) -> bytes:
     rows = [["Code", "Description", *(["PO No"] if by_po else []), "Qty", "Unit", "Rate", "Amount"]]
     for l in bill["lines"]:
         rows.append([l["product_code"], l["description"], *([l["po"]] if by_po else []), f"{l['quantity']:,g}", l["unit"], money(l["unit_price"]),
-                     money(l["quantity"] * l["unit_price"])])
+                     money(l.get("line_total", l["quantity"] * l["unit_price"]))])
     widths = [68, 172, 55, 45, 40, 65, 70] if by_po else [75, 205, 50, 45, 65, 75]
     items = Table(rows, colWidths=widths, repeatRows=1)
     numbers = 3 if by_po else 2
@@ -191,7 +191,10 @@ def draw(bill) -> bytes:
         if bill["discount"]:
             totals.append(("Less: trade discount", -bill["discount"]))
         totals += [(k, v) for k, v in (("Freight", bill["freight"]), ("Handling charges", bill["other"])) if v]
-        totals.append((f"GST @ {bill['rate']}%", bill["tax"]))
+        if bill.get("split_tax"):  # within one state, half goes to the centre and half to the state
+            totals += [(f"{name} @ {bill['rate'] / 2:g}%", bill["tax"] / 2) for name in ("CGST", "SGST")]
+        else:
+            totals.append((f"GST @ {bill['rate']}%", bill["tax"]))
     totals.append((f"Total ({bill['currency']})", bill["total"]))
     summary = Table([[k, money(v)] for k, v in totals], colWidths=[130, 90], hAlign="RIGHT")
     summary.setStyle(TableStyle([("FONT", (0, 0), (-1, -1), "Helvetica", 9.5), ("FONT", (0, -1), (-1, -1), "Helvetica-Bold", 11), ("ALIGN", (1, 0), (1, -1), "RIGHT"),
@@ -201,9 +204,13 @@ def draw(bill) -> bytes:
     if bill.get("tax_included"):
         story.append(Paragraph("All rates and amounts are inclusive of GST at 18%.", text))
     if bill.get("no_gst"):
-        story.append(Paragraph("Supplier not registered under GST. No GST is charged.", text))
+        story.append(Paragraph(bill.get("gst_note", "Supplier not registered under GST. No GST is charged."), text))
     if bill.get("bank"):
         story.append(Paragraph(f"Please pay to account {bill['bank']}, IFSC EXMP0000001", text))
+    if bill.get("bank2"):
+        story.append(Paragraph(f"Or to account {bill['bank2']}, IFSC EXMP0000002", text))
+    if bill.get("note"):
+        story.append(Paragraph(bill["note"], text))
 
     def corner(page, _):
         page.setFont("Helvetica", 8)

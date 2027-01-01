@@ -8,3 +8,6 @@ uploaded_purchase_orders*
 DEMO_SCRIPT.md
 # Copies of processed invoices
 documents/
+# Database address and other secrets
+.env*
+.neon

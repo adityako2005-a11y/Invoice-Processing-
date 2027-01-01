@@ -114,6 +114,15 @@ upload another (.xlsx or .csv) that replaces it: one row per item on the first s
 The uploaded file applies to everyone using that copy of the app. It is kept in PostgreSQL if that is set up; otherwise a
 host restart may remove it.
 
+### Edge case pack
+
+`edge_pack/` holds 50 purchase orders, 50 invoices that each test something different, and `test_cases.xlsx`, which lists the
+expected result of each. Its purchase orders are what the app starts with, so nothing needs uploading. Process the invoices in
+number order with the approval rules in Settings at their defaults: cases 10, 47, 49 and 50 depend on earlier ones.
+`scripts/generate_edge_pack.py` creates it again.
+
+To use the invoices in `samples/` instead, upload `data/purchase_orders.xlsx` on the Purchase Orders page.
+
 ### Test pack
 
 `test_pack/` holds `purchase_orders_to_upload.xlsx`, 42 invoices and `test_cases.xlsx`, which lists the expected result of each.

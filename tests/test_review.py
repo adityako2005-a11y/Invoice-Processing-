@@ -92,12 +92,13 @@ def test_simultaneous_copies_are_approved_once(tmp_path):
 
 def test_review_on_screen(app):  # noqa: F811
     process_on_screen(app, "06_no_po_two_candidates.pdf")
-    app.button(key="approve_latest_RUN-2026-0001").click().run()
+    approve = f"approve_latest_{app.session_state['result']['run_id']}"  # the number starts with the current year
+    app.button(key=approve).click().run()
     assert "name and a reason" in app.error[0].value
     pick(app.selectbox, "Purchase order").select("PO-1006")
     pick(app.text_input, "Your name").input("Asha")
     pick(app.text_input, "Reason (required)").input("Confirmed with buyer")
-    app.button(key="approve_latest_RUN-2026-0001").click().run()
+    app.button(key=approve).click().run()
     assert not app.exception
     assert "Cleared by Asha" in html(app)
     assert app.session_state["result"]["status"] == "approved"

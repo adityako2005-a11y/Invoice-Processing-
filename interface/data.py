@@ -15,7 +15,7 @@ def history() -> list[dict]:
 def orders():
     """Vendors and purchase orders. Raises OSError or ValueError if they cannot be read."""
     files = [refdata.DATA / "vendors.json", refdata.DATA / "purchase_orders.xlsx"]
-    return _orders([(str(f), *_stamp(f)) for f in files], refdata.upload_stamp(), str(refdata.UPLOADED))
+    return _orders([(str(f), *_stamp(f)) for f in files], refdata.upload_stamp(), f"{refdata.UPLOADED} {refdata.STARTER}")
 
 
 def _stamp(path: Path) -> tuple[int, int]:

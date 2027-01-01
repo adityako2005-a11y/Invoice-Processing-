@@ -1,4 +1,4 @@
-"""Load the vendor master and purchase orders: an uploaded spreadsheet if there is one, else the sample one."""
+"""Load the vendor master and purchase orders: an uploaded spreadsheet if there is one, else the one the app comes with."""
 
 import json
 from datetime import datetime, timezone
@@ -12,6 +12,7 @@ from .models import PurchaseOrder, Vendor
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 UPLOADED = ROOT / "uploaded_purchase_orders"  # .xlsx or .csv content
+STARTER = ROOT / "edge_pack" / "purchase_orders.xlsx"  # in use until one is uploaded. None means the samples in data/
 KIND = "purchase_orders"  # how the uploaded file is filed in PostgreSQL
 
 
@@ -40,6 +41,8 @@ def load() -> tuple[List[Vendor], List[PurchaseOrder]]:
         content = get_file(db, KIND, KIND)
     else:
         content = UPLOADED.read_bytes() if UPLOADED.exists() else None
+    if content is None and STARTER:
+        content = STARTER.read_bytes()
     return (vendors, orders) if content is None else posheet.parse(content, vendors)
 
 
