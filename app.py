@@ -5,13 +5,19 @@ from pathlib import Path
 
 import streamlit as st
 
-from apkit import database, storage
-from interface import jobs, shell, theme, watcher
-
 SIDEBAR_WIDTH = 256
 st.set_page_config(page_title="AP Intelligence", page_icon=":material/receipt_long:", layout="wide",
                    initial_sidebar_state=SIDEBAR_WIDTH)
 st.html(Path(__file__).parent / "style.css")
+loading = st.empty()  # covers the page until the first one is ready
+if not st.session_state.get("opened"):
+    loading.html('<div class="opening" role="status"><strong>AP Intelligence</strong><span class="bar"></span>'
+                 '<span>Loading your workspace</span></div>')
+
+# Below the loading screen, because the first import after a restart is slow on a small server
+from apkit import database, storage  # noqa: E402
+from interface import jobs, shell, theme, watcher  # noqa: E402
+
 theme.style()
 
 
@@ -24,7 +30,9 @@ def secret(name: str) -> str | None:
     return os.environ.get(name)
 
 
-shell.passcode_gate(secret("APP_PASSCODE"))
+if passcode := secret("APP_PASSCODE"):
+    loading.empty()
+shell.passcode_gate(passcode)
 if key := secret("ANTHROPIC_API_KEY"):
     os.environ["ANTHROPIC_API_KEY"] = key
 
@@ -39,6 +47,7 @@ def connected(db) -> bool:
 def no_database(error: Exception) -> None:
     """The details can name the server, so they are not shown."""
     print(f"Database problem: {type(error).__name__}")
+    loading.empty()
     st.error("The database cannot be reached. Check DATABASE_URL in the app's secrets, and that the database is running.")
     st.stop()
 
@@ -46,9 +55,9 @@ def no_database(error: Exception) -> None:
 try:
     storage.use(secret("DATABASE_URL"))
     connected(storage.DEFAULT_DB)
+    theme.apply(storage.DEFAULT_DB)
 except (ValueError, *database.Error) as error:
     no_database(error)
-theme.apply(storage.DEFAULT_DB)
 watcher.start(secret("MAIL_ADDRESS"), secret("MAIL_APP_PASSWORD"), secret("MAIL_SERVER"))
 
 sections = shell.pages()
@@ -62,3 +71,6 @@ try:
     page.run()
 except (database.Unreachable, *database.Error) as error:  # it was there when the app started
     no_database(error)
+finally:
+    loading.empty()
+    st.session_state["opened"] = True
