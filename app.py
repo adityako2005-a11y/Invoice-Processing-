@@ -11,8 +11,8 @@ st.set_page_config(page_title="AP Intelligence", page_icon=":material/receipt_lo
 st.html(Path(__file__).parent / "style.css")
 loading = st.empty()  # covers the page until the first one is ready
 if not st.session_state.get("opened"):
-    loading.html('<div class="opening" role="status"><strong>AP Intelligence</strong><span class="bar"></span>'
-                 '<span>Loading your workspace</span></div>')
+    loading.html('<div class="opening" role="status"><strong>Invoice Processing</strong><span class="bar"></span>'
+                 '<span>Getting your invoices ready</span></div>')
 
 # Below the loading screen, because the first import after a restart is slow on a small server
 from apkit import database, storage  # noqa: E402
