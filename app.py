@@ -10,10 +10,22 @@ st.set_page_config(page_title="AP Intelligence", page_icon=":material/receipt_lo
                    initial_sidebar_state=SIDEBAR_WIDTH)
 st.html(Path(__file__).parent / "style.css")
 loading = st.empty()  # covers the page until the first one is ready
-if not st.session_state.get("opened"):
-    loading.html('<div class="opening" role="status"><div><span class="logo"><span class="ico brandmark" aria-hidden="true"></span></span>'
-                 '<strong>Invoice Processing System</strong><span>Getting your invoices ready</span><span class="bar"></span></div></div>')
+STEPS = ("Starting up", "Connecting to the database", "Loading your invoices", "Opening the page")
 
+
+def step(number: int) -> None:
+    """Says on the loading screen what is being waited for. The bar fills by step, as the time each takes is not known."""
+    if st.session_state.get("opened"):
+        return
+    before = st.session_state.get("step", 0)
+    st.session_state["step"] = number = max(number, before)  # a rerun while opening does not go back
+    start, end = (f"{100 * n // (len(STEPS) + 1)}%" for n in (min(before, number - 1), number))
+    loading.html('<div class="opening" role="status"><div><span class="logo"><span class="ico brandmark" aria-hidden="true"></span></span>'
+                 f'<strong>Invoice Processing System</strong><span>{STEPS[number - 1]}</span>'
+                 f'<span class="bar"><i style="--from: {start}; width: {end}"></i></span></div></div>')
+
+
+step(1)
 # Below the loading screen, because the first import after a restart is slow on a small server
 from apkit import database, storage  # noqa: E402
 from interface import data, jobs, shell, theme, watcher  # noqa: E402
@@ -52,6 +64,7 @@ def no_database(error: Exception) -> None:
     st.stop()
 
 
+step(2)
 try:
     storage.use(secret("DATABASE_URL"))
     connected(storage.DEFAULT_DB)
@@ -65,10 +78,12 @@ page = st.navigation(sections, position="hidden")
 jobs.collect()
 data.start()  # after a finished analysis is collected, so its result is in the history
 try:
-    shell.sidebar(sections, page)
+    step(3)
+    shell.sidebar(sections, page)  # reads the history, which the page then shares
     shell.toast()
     if page.title != "Add Invoices":
         st.session_state.pop("show_activity", None)  # coming back starts at the page itself
+    step(4)
     page.run()
 except (database.Unreachable, *database.Error) as error:  # it was there when the app started
     no_database(error)

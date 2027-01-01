@@ -416,8 +416,10 @@ button.trow { cursor: pointer; transition: background var(--quick); }
                  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 78%, white), var(--accent)); }
 .opening strong { color: var(--ink); font-size: 20px; font-weight: 600; text-align: center; }
 .opening .bar { position: relative; width: 200px; margin-top: 16px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); }
-.opening .bar::after {
-  content: ""; position: absolute; left: 0; top: 0; height: 100%; width: 35%; background: var(--accent); animation: slide 1.3s ease-in-out infinite; }
+.opening .bar i { position: relative; display: block; height: 100%; border-radius: inherit; overflow: hidden; background: var(--accent); animation: fill 400ms ease-out; }
+.opening .bar i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; background: linear-gradient(90deg, transparent, #FFFFFF99, transparent);
+                         animation: slide 1.3s ease-in-out infinite; }  /* still working, however long a step takes */
+@keyframes fill { from { width: var(--from); } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 :is(.decision, .tracker:not(.live)) { animation: rise 260ms ease-out; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--busy) 35%, transparent); } }
