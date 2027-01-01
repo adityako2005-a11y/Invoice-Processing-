@@ -6,7 +6,7 @@ from pathlib import Path
 import streamlit as st
 
 SIDEBAR_WIDTH = 256
-st.set_page_config(page_title="AP Intelligence", page_icon=":material/receipt_long:", layout="wide",
+st.set_page_config(page_title="IP Intelligence", page_icon=":material/receipt_long:", layout="wide",
                    initial_sidebar_state=SIDEBAR_WIDTH)
 st.html(Path(__file__).parent / "style.css")
 loading = st.empty()  # covers the page until the first one is ready

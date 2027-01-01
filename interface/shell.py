@@ -53,7 +53,7 @@ def sidebar(sections: dict[str, list], current) -> None:
               "Add Invoices": len(inbox.held(mail)) + len(inbox.with_state(mail, "failed", "unopened"))}
     with st.sidebar:
         st.html('<div class="brand"><span class="logo"><span class="ico brandmark" aria-hidden="true"></span></span>'
-                "<div><b>AP Intelligence</b><small>Accounts Payable Automation</small></div></div>")
+                "<div><b>IP Intelligence</b><small>Invoice Processing Automation</small></div></div>")
         for section, items in sections.items():
             with st.container(key=f"nav_{section.lower()}", gap="xxsmall"):
                 st.html(f'<div class="section">{section}</div>')
@@ -91,8 +91,8 @@ def passcode_gate(passcode: str | None) -> None:
     if not passcode or st.session_state.get("unlocked"):
         return
     with st.columns([1, 1.1, 1])[1], st.container(key="gate", border=True):
-        st.subheader("AP Intelligence", anchor=False)
-        st.caption("Accounts Payable Automation")
+        st.subheader("IP Intelligence", anchor=False)
+        st.caption("Invoice Processing Automation")
         entered = st.text_input("Passcode", type="password")
         if entered and not hmac.compare_digest(entered.encode(), passcode.encode()):
             st.error("That passcode is not correct.")
