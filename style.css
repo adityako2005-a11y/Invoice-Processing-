@@ -406,15 +406,13 @@ button.trow { cursor: pointer; transition: background var(--quick); }
 .tracker.live::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 35%; height: 2px; background: var(--accent);
   animation: slide 1.5s ease-in-out infinite; }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
-/* Loading: a full screen when the app opens, then a thin bar at the top when a page takes more than a moment */
+/* Loading: covers the page when it is opened or refreshed, until it is ready */
 .opening { position: fixed; inset: 0; z-index: 1000000; display: flex; flex-direction: column; align-items: center; justify-content: center;
            gap: 14px; background: var(--page); color: var(--muted); font-size: 14px; }
 .opening strong { color: var(--ink); font-size: 20px; font-weight: 600; }
 .opening .bar { position: relative; width: 200px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); }
-.opening .bar::after, [data-testid="stApp"][data-test-script-state="running"]::before {
+.opening .bar::after {
   content: ""; position: absolute; left: 0; top: 0; height: 100%; width: 35%; background: var(--accent); animation: slide 1.3s ease-in-out infinite; }
-[data-testid="stApp"][data-test-script-state="running"]::before {
-  position: fixed; z-index: 999999; height: 3px; transform: translateX(-100%); animation-delay: 400ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 :is(.decision, .tracker:not(.live)) { animation: rise 260ms ease-out; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--busy) 35%, transparent); } }
