@@ -1,15 +1,37 @@
 """Reads the live data for the pages."""
 
+import time
 from pathlib import Path
 
 import streamlit as st
 
 from apkit import refdata, storage
 
+_KEPT = "_history"  # when the history was read, and the history
+SHARED = 2  # seconds
+
+
+def start() -> None:
+    """Called when the app draws a page. The history is then read once, and everything on the page uses that."""
+    st.session_state[_KEPT] = (0.0, None)
+
+
+def refresh() -> None:
+    """Called when a part of the page redraws by itself. Parts that do so at the same moment share one read."""
+    kept = st.session_state.get(_KEPT)
+    if kept and time.monotonic() - kept[0] > SHARED:
+        start()
+
 
 def history() -> list[dict]:
-    """Every finished run, newest first."""
-    return storage.list_results(storage.DEFAULT_DB)
+    """Every finished run, newest first. Shared within the page, so it must not be changed."""
+    kept = st.session_state.get(_KEPT)
+    if kept and kept[1] is not None:
+        return kept[1]
+    runs = storage.list_results(storage.DEFAULT_DB)
+    if kept:
+        st.session_state[_KEPT] = (time.monotonic(), runs)
+    return runs
 
 
 def orders():

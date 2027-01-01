@@ -1,5 +1,6 @@
 """The email side of the Add Invoices page."""
 
+import functools
 import re
 import time
 
@@ -34,7 +35,17 @@ def ago(moment: float | None) -> str:
 
 def live(part) -> None:
     """Draws a part of the page, and draws it again every few seconds while a mailbox is connected."""
-    st.fragment(part, run_every=REFRESH if watcher.current() else None)()
+    first = [True]
+
+    @functools.wraps(part)
+    def draw() -> None:
+        if first:
+            first.clear()  # with the rest of the page, whose history is fresh
+        else:
+            data.refresh()
+        part()
+
+    st.fragment(draw, run_every=REFRESH if watcher.current() else None)()
 
 
 # --- The mailbox ---

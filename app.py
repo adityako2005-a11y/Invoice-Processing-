@@ -16,7 +16,7 @@ if not st.session_state.get("opened"):
 
 # Below the loading screen, because the first import after a restart is slow on a small server
 from apkit import database, storage  # noqa: E402
-from interface import jobs, shell, theme, watcher  # noqa: E402
+from interface import data, jobs, shell, theme, watcher  # noqa: E402
 
 theme.style()
 
@@ -63,6 +63,7 @@ watcher.start(secret("MAIL_ADDRESS"), secret("MAIL_APP_PASSWORD"), secret("MAIL_
 sections = shell.pages()
 page = st.navigation(sections, position="hidden")
 jobs.collect()
+data.start()  # after a finished analysis is collected, so its result is in the history
 try:
     shell.sidebar(sections, page)
     shell.toast()
