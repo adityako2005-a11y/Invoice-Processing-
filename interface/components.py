@@ -280,12 +280,18 @@ def correction(result: dict) -> str:
             return "None"
         return {"money": lambda: money(value, currency), "number": lambda: f"{value:,g}", "date": lambda: day(value)}.get(change["kind"], lambda: value)()
 
-    pills = {True: ("Asked for", "good"), None: ("Recalculated", "muted"), False: ("Not asked for", "bad")}
+    requested = result["correction"].get("requested", True)
+    pills = {True: ("Asked for" if requested else "Corrected", "good"), None: ("Recalculated", "muted"),
+             False: ("Not asked for" if requested else "Unexpected", "bad")}
     rows = "".join(f'<tr><th scope="row">{escape(c["field"])}</th><td>{escape(shown(c, c["from"]))}</td><td><b>{escape(shown(c, c["to"]))}</b></td>'
                    f'<td>{_pill("New date", "muted") if c["asked"] is None and c["kind"] == "date" else _pill(*pills[c["asked"]])}</td></tr>' for c in sorted(changes, key=lambda c: (False, True, None).index(c["asked"])))
     check = next((c for c in result["checks"] if c["name"] == "correction"), None)
-    note = "" if not check else "Only what was asked for has changed." if check["status"] == "passed" else "Something else needs checking first."
-    return (f'<div class="changes">{section("Corrected invoice: what changed", note)}<div class="scroll"><table><thead><tr><th>Value</th>'
+    note = "" if not check else (f"Only what was {'asked for' if requested else 'found wrong'} has changed." if check["status"] == "passed"
+                                 else "Something else needs checking first.")
+    if not duplicate_of(result):
+        note = f"Not a duplicate. {note}".strip()
+    earlier = next((c["from"] for c in changes if c["field"] == "Invoice number"), (result["invoice"] or {}).get("invoice_number"))
+    return (f'<div class="changes">{section(f"Corrected version of invoice {earlier or 'with no number'}: what changed", note)}<div class="scroll"><table><thead><tr><th>Value</th>'
             f"<th>Earlier version</th><th>This version</th><th>Result</th></tr></thead><tbody>{rows}</tbody></table></div></div>")
 
 

@@ -103,7 +103,8 @@ def process(filename: str, content: bytes, extract=extract_invoice, db: Database
             # Only a correction that changed what was asked for takes over by itself. Otherwise a person decides first.
             if result["status"] != Status.REJECTED and any(c.name == "correction" and c.status == "passed" for c in checks):
                 original = followup.original_of(result, history)
-                storage.write(ledger, _number(original["run_id"]), followup.replace(original, result))
+                if original["status"] == Status.PENDING_REVIEW:  # a rejected one is settled already, and stays as it is
+                    storage.write(ledger, _number(original["run_id"]), followup.replace(original, result))
         return result
     except DatabaseError as error:
         return finish(Status.PROCESSING_ERROR, f"The invoice history is unavailable: {error}")
@@ -149,7 +150,12 @@ def run_checks(invoice: Invoice, file_hash: str, vendors, orders, history, resul
     original = followup.original_of(result, history)  # the version this one corrects is expected to look like it
     seen = [r for r in seen if not original or r["run_id"] != original["run_id"]]
     # Duplicates come first, so a repeat is the first thing reported. Finding the supplier above only tells whose number it is.
-    checks = [duplicate_check(invoice, key, file_hash, seen), *([followup.check(result, original, invoice)] if original else []), *validate(invoice), identity, tax_id_check(invoice, vendor)]
+    repeat = duplicate_check(invoice, key, file_hash, seen)
+    if original and repeat.status != "failed":
+        repeat.detail = (f"Not a duplicate. This is a corrected version of invoice {original['invoice']['invoice_number'] or 'with no number'}, "
+                         f"seen in {original['run_id']}.")
+        repeat.status = "passed"
+    checks = [repeat, *([followup.check(result, original, invoice)] if original else []), *validate(invoice), identity, tax_id_check(invoice, vendor)]
     if vendor:
         checks += [vendor_status_check(vendor), *supplier_detail_checks(invoice, vendor)]
     checks += company_checks(invoice, po_references(invoice), rules)

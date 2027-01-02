@@ -1,8 +1,7 @@
 """Create corrected invoices for edge cases 16 and 17, which both charge more than their purchase order.
 
 Run from the project root:  python scripts/generate_corrections.py
-They go into edge_pack/corrected_replies/. Process the original case and mark its vendor
-email as sent before using its reply.
+They go into edge_pack/corrected_replies/. Process the original case before using its reply.
 """
 
 from generate_edge_pack import PACK, bill, draw, of

@@ -1,4 +1,4 @@
-"""A supplier is asked for a corrected invoice, and the correction takes the place of the one that was held.
+"""A corrected invoice takes the place of the one that was held, whether or not the supplier was asked for it here.
 
 The correction goes through every check like any other invoice. It is also compared with the version it replaces: a
 change that was not asked for always goes to a person, because a genuine email conversation can be taken over by someone else.
@@ -64,41 +64,54 @@ def waiting(run: dict) -> bool:
 
 
 def find(invoice: Invoice, key: str, file_hash: str, history: list[dict], source: dict | None) -> dict | None:
-    """What to keep in the new run when it corrects a held invoice: which one, and what is different."""
+    """What to keep in the new run when it corrects an earlier invoice: which one, and what is different.
+
+    Without a request on record, it must put right something that was found wrong. Otherwise it is an ordinary duplicate.
+    """
     if invoice.document_type != "invoice":
         return None
-    asked = [r for r in history if waiting(r) and r["vendor_key"] == key and r["file_hash"] != file_hash
-             and r["invoice"]["document_type"] == "invoice"]
+    earlier = [r for r in history if r.get("invoice") and r.get("vendor_key") == key and r["file_hash"] != file_hash
+               and r["invoice"]["document_type"] == "invoice"]
+    asked = [r for r in earlier if waiting(r)]
     number, code = normalise_ref(invoice.invoice_number), _CODE.search((source or {}).get("subject") or "")
     original = next((r for r in asked if number and normalise_ref(r["invoice"]["invoice_number"]) == number), None) or next(
         (r for r in asked if code and r["run_id"] == f"RUN-{code[1]}"), None)
-    if not original or not compare(original, invoice):
-        return None  # a plain copy is an ordinary duplicate
-    return {"of": original["run_id"], "changes": []}
+    if original:  # a plain copy is an ordinary duplicate
+        return {"of": original["run_id"], "requested": True, "changes": []} if compare(original, invoice) else None
+    for status in (Status.PENDING_REVIEW, Status.REJECTED):
+        for run in sorted((r for r in earlier if r["status"] == status), key=lambda r: r["run_id"], reverse=True):
+            repeats = any(c["name"] == "duplicate" and c["status"] == "failed" for c in run["checks"])
+            if (number and not repeats and normalise_ref(run["invoice"]["invoice_number"]) == number
+                    and any(c["asked"] for c in compare(run, invoice))):
+                return {"of": run["run_id"], "requested": False, "changes": []}
+    return None
 
 
 def original_of(run: dict, history: list[dict]) -> dict | None:
-    """The version this run corrects, while it can still be replaced by it."""
+    """The version this run corrects, unless that one was approved or replaced by another."""
     link = run.get("correction")
     found = link and next((r for r in history if r["run_id"] == link["of"]), None)
-    return found if found and (found["status"] == Status.PENDING_REVIEW or found.get("replaced_by") == run["run_id"]) else None
+    return found if found and (found["status"] in (Status.PENDING_REVIEW, Status.REJECTED) or found.get("replaced_by") == run["run_id"]) else None
 
 
 def check(run: dict, original: dict, invoice: Invoice) -> Check:
-    """Whether only what was asked for has changed, and the reply came from where the request went."""
+    """Whether only what was wrong has changed, and it came from where the request went, or the earlier version came from."""
+    requested = run["correction"].get("requested", True)
     changes = run["correction"]["changes"] = compare(original, invoice)
     extra = list(dict.fromkeys(c["field"] for c in changes if c["asked"] is False))
     sender, asked = (run.get("email") or {}).get("sender"), (original.get("request") or {}).get("to") or []
+    known = asked if requested else [s for s in [(original.get("email") or {}).get("sender")] if s]
     problems = []
     if extra:
         names = ", ".join(name[0].lower() + name[1:] for name in extra)
-        problems.append(f"The corrected invoice also changes something that was not asked for: {names}.")
-    if run.get("email") and sender not in asked:
-        problems.append(f"The reply came from {sender or 'an unknown sender'}, but the request went to {', '.join(asked)}.")
+        problems.append(f"The corrected invoice also changes something that was not {'asked for' if requested else 'among the problems found'}: {names}.")
+    if run.get("email") and sender not in known and (requested or known):  # an upload by hand leaves nothing to compare with
+        problems.append(f"The {'reply' if requested else 'corrected invoice'} came from {sender or 'an unknown sender'}, but the "
+                        f"{'request went to' if requested else 'earlier version came from'} {', '.join(known)}.")
     if problems:
         return Check(name="correction", status="failed",
                      detail=" ".join(problems) + " Confirm it with the supplier by phone, using a number you already have.")
-    return Check(name="correction", status="passed", detail="Only what was asked for has changed since the earlier version.")
+    return Check(name="correction", status="passed", detail=f"Only what was {'asked for' if requested else 'found wrong'} has changed since the earlier version.")
 
 
 def replace(original: dict, run: dict) -> dict:

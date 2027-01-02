@@ -85,6 +85,11 @@ def failed(run: dict) -> list[str]:
     return [c["name"] for c in checks if c["status"] == "failed"]
 
 
+def corrects(run: dict) -> bool:
+    """Whether it is a corrected version of an earlier invoice, and not a repeat of one."""
+    return bool(run.get("correction")) and not duplicate_of(run)
+
+
 def duplicate_of(run: dict) -> str | None:
     """The run that this one repeats, if it was flagged as a duplicate."""
     detail = next((c["detail"] for c in run["checks"] if c["name"] == "duplicate" and c["status"] == "failed"), "")

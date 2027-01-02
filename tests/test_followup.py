@@ -115,14 +115,64 @@ def test_a_new_invoice_number_is_linked_by_the_subject_but_not_trusted(asked):
     assert result["correction"]["of"] == held and failed(result) == {"correction"} and "invoice number" in result["message"]
 
 
-def test_without_a_request_or_a_change_it_is_an_ordinary_duplicate(tmp_path, asked):
+def test_without_a_change_it_is_an_ordinary_duplicate(asked):
     db, _ = asked
     same = reply(db, SAMPLES[HELD])
     assert same["correction"] is None and "duplicate" in failed(same)
-    other = tmp_path / "other.db"
-    run(other, HELD, SAMPLES[HELD])
-    plain = reply(other, good())
-    assert plain["correction"] is None and "duplicate" in failed(plain)
+
+
+# --- Nobody pressed "Mark as sent" ---
+
+
+@pytest.fixture
+def held(tmp_path):
+    db = tmp_path / "h.db"
+    return db, run(db, HELD, SAMPLES[HELD])["run_id"]
+
+
+def duplicate(result):
+    return next(c for c in result["checks"] if c["name"] == "duplicate")
+
+
+@pytest.mark.parametrize("sender", [None, VENDOR])
+def test_a_correction_nobody_recorded_asking_for_is_noted_not_flagged(held, sender):
+    db, first = held
+    done = reply(db, good(), sender=sender)
+    assert done["status"] == "approved" and done["correction"]["of"] == first and insight.corrects(done)
+    assert duplicate(done)["status"] == "passed" and "corrected version of invoice SIC-7781" in duplicate(done)["detail"]
+    assert saved(db, first)["status"] == "replaced"
+    page = components.correction(done)
+    assert "Corrected version of invoice SIC-7781" in page and "Not a duplicate." in page and "sked for" not in page
+
+
+def test_a_copy_that_puts_nothing_right_is_a_duplicate(held):
+    db, _ = held
+    for copy in (SAMPLES[HELD], SAMPLES[HELD].model_copy(update={"bank_accounts": ["99990000111122"]})):
+        result = reply(db, copy)
+        assert result["correction"] is None and duplicate(result)["status"] == "failed" and not insight.corrects(result)
+
+
+def test_an_unexpected_change_is_held_but_not_as_a_duplicate(held):
+    db, first = held
+    result = reply(db, good(bank_accounts=["99990000111122"]), sender=None)
+    assert result["status"] == "pending_review" and "correction" in failed(result) and "duplicate" not in failed(result)
+    assert "not among the problems found: bank account" in result["message"] and saved(db, first)["status"] == "pending_review"
+
+
+def test_a_correction_emailed_by_someone_else_is_held(tmp_path):
+    db, name = tmp_path / "s.db", "03_different_layout.pdf"
+    first = reply(db, SAMPLES[HELD], name=name)
+    result = reply(db, good(), sender="x@y.example")
+    assert failed(result) == {"correction"} and "earlier version came from" in result["message"]
+    assert saved(db, first["run_id"])["status"] == "pending_review"
+
+
+def test_a_correction_of_a_rejected_invoice_is_noted_and_the_rejection_stands(held):
+    db, first = held
+    review(first, "Asha", False, "Price above PO", {}, db)
+    done = reply(db, good())
+    assert done["status"] == "approved" and insight.corrects(done) and saved(db, first)["status"] == "rejected"
+    assert reply(db, good(), name="03_different_layout.pdf")["status"] == "rejected"  # the correction itself, sent twice
 
 
 def test_an_approved_invoice_is_never_replaced(asked):

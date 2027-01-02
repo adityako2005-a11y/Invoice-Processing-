@@ -21,6 +21,8 @@ def header(result: dict, section: str, title: str):
     tags = "".join(f'<span class="tag red">{escape(kind)}</span>' for kind in insight.exceptions(result)) if stopped else ""
     if followup.waiting(result):
         tags += '<span class="tag blue">Waiting for vendor</span>'
+    if insight.corrects(result):
+        tags += '<span class="tag blue">Corrected version</span>'
     received = result.get("uploaded_at")  # missing only if the history was cleared since
     subtitle = components.headline(result) if stopped or not received else f"Received {received[:16].replace('T', ' at ')} UTC."
     return shell.header(section, title, subtitle, trail=insight.field(result, "invoice_number") or result["filename"],

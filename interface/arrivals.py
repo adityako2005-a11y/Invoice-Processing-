@@ -171,6 +171,8 @@ def _file_row(email: dict, file: dict, runs: dict[str, dict]) -> None:
                 st.rerun()  # the whole page: a pop-up drawn here would close when this part is next redrawn
             if _repeated(file, runs):
                 st.markdown(":yellow-badge[:material/flag: Duplicate]", width="content")
+            elif any(insight.corrects(runs[i]) for i in ids):
+                st.markdown(":blue-badge[:material/edit_document: Corrected version]", width="content")
         st.markdown(f":gray[{plain(line)}]")
     buttons = right.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center")
     for run_id in ids:
