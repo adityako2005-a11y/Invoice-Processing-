@@ -418,7 +418,7 @@ def test_the_page(app, desk, monkeypatch):  # noqa: F811
     assert inbox.enabled(desk.db)
     pick(app.button, "Email activity").click().run()
     assert not app.exception and "Process again" in [b.label for b in app.button]
-    pick(app.button, "Back to add invoices").click().run()
+    pick(app.button, "Back to Invoice Intake").click().run()
     assert not app.exception and "Process again" not in [b.label for b in app.button]
     pick(app.button, "Email activity").click().run()
     next(b for b in app.button if (b.key or "").startswith("state_")).click().run()  # a status opens its invoice

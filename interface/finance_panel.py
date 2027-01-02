@@ -37,7 +37,7 @@ def _review(runs: list[dict]) -> None:
         st.warning(f"The last one went to {plain(', '.join(last))}. Make sure the new address belongs to your finance team.")
     checked = st.checkbox("I have checked the address and the list", key="finance_checked")
     if not running:
-        st.info("Connect a mailbox first. The Add Invoices page shows how.")
+        st.info("Connect a mailbox first. The Invoice Intake page shows how.")
     if not st.button("Send to finance", type="primary", icon=":material/send:", key="finance_send", disabled=not (checked and running)):
         return
     if not addresses:

@@ -1,4 +1,4 @@
-"""The email side of the Add Invoices page."""
+"""The email side of the Invoice Intake page."""
 
 import functools
 import re

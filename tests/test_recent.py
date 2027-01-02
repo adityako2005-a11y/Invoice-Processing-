@@ -1,10 +1,10 @@
-"""The pieces the invoice lists share, and Add Invoices without a list of its own. Offline."""
+"""The pieces the invoice lists share, and Invoice Intake without a list of its own. Offline."""
 
 from interface import recent
 from test_stage_4 import app, html, process  # noqa: F401  (app is a fixture)
 
 
-def test_add_invoices_has_no_invoice_list(app):  # noqa: F811
+def test_invoice_intake_has_no_invoice_list(app):  # noqa: F811
     process(app, "01_clean_laptops.pdf")
     app.button(key="back").click().run()
     assert not app.exception

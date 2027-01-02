@@ -81,7 +81,7 @@ try:
     step(3)
     shell.sidebar(sections, page)  # reads the history, which the page then shares
     shell.toast()
-    if page.title != "Add Invoices":
+    if page.title != "Invoice Intake":
         st.session_state.pop("show_activity", None)  # coming back starts at the page itself
     step(4)
     page.run()

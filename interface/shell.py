@@ -15,7 +15,7 @@ PROCESS, QUEUE, INVOICES, ORDERS, SUPPLIERS, DASHBOARD, SETTINGS = (f"app_pages/
     "process", "review_queue", "invoices", "orders", "suppliers", "dashboard", "settings"))
 
 
-ICONS = {"Add Invoices": "upload_file", "Review Queue": "fact_check", "Invoices": "description",
+ICONS = {"Invoice Intake": "upload_file", "Review Queue": "fact_check", "Invoices": "description",
          "Purchase Orders": "receipt_long", "Suppliers": "storefront", "Dashboard": "monitoring", "Settings": "settings"}
 
 
@@ -24,7 +24,7 @@ def pages() -> dict[str, list]:
     def page(path: str, title: str, **options):
         return st.Page(path, title=title, icon=f":material/{ICONS[title]}:", **options)
     return {
-        "Work": [page(PROCESS, "Add Invoices", default=True), page(QUEUE, "Review Queue")],
+        "Work": [page(PROCESS, "Invoice Intake", default=True), page(QUEUE, "Review Queue")],
         "Records": [page(INVOICES, "Invoices"), page(ORDERS, "Purchase Orders"), page(SUPPLIERS, "Suppliers")],
         "Manage": [page(DASHBOARD, "Dashboard"), page(SETTINGS, "Settings")],
     }
@@ -50,7 +50,7 @@ def service_pills() -> str:
 def sidebar(sections: dict[str, list], current) -> None:
     mail = inbox.emails(storage.DEFAULT_DB)
     counts = {"Review Queue": len(insight.waiting(data.history())),
-              "Add Invoices": len(inbox.held(mail)) + len(inbox.with_state(mail, "failed", "unopened"))}
+              "Invoice Intake": len(inbox.held(mail)) + len(inbox.with_state(mail, "failed", "unopened"))}
     with st.sidebar:
         st.html('<div class="brand"><span class="logo"><span class="ico brandmark" aria-hidden="true"></span></span>'
                 "<div><b>Invoice Intelligence</b><small>Invoice Processing Automation</small></div></div>")

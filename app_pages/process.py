@@ -1,4 +1,4 @@
-"""Add Invoices: upload a PDF or let the mailbox bring them in, then see the decision."""
+"""Invoice Intake: upload a PDF or let the mailbox bring them in, then see the decision."""
 
 import time
 
@@ -26,8 +26,8 @@ def start_again() -> None:
 
 
 if st.session_state.get("show_activity"):
-    action = shell.header("Work", "Add Invoices", "Every email received, and what became of each attachment.", trail="Email activity")
-    action.button("Back to add invoices", icon=":material/arrow_back:", key="activity_back",
+    action = shell.header("Work", "Invoice Intake", "Every email received, and what became of each attachment.", trail="Email activity")
+    action.button("Back to Invoice Intake", icon=":material/arrow_back:", key="activity_back",
                   on_click=st.session_state.pop, args=("show_activity", None))
     arrivals.live(arrivals.activity)
     arrivals.peek()
@@ -50,14 +50,14 @@ if not jobs.current() and (result := st.session_state.get("result")):
     result = pick_invoice(result)
     result = next((r for r in data.history() if r["run_id"] == result["run_id"]), result)  # the saved record, as on the other pages
     with top:
-        action = record.header(result, "Work", "Add Invoices")
+        action = record.header(result, "Work", "Invoice Intake")
         action.button(BACK, icon=":material/arrow_back:", key="back", on_click=start_again, type="primary")
     record.show(result, "latest", opens_on="fields")  # it was just read, so what was read comes first
     if st.session_state.pop("reveal", False):
         bring_into_view("page_header", "start")
     st.stop()
 
-action = shell.header("Work", "Add Invoices", "Upload a PDF, or let your mailbox bring them in. Both go through the same checks.")
+action = shell.header("Work", "Invoice Intake", "Upload a PDF, or let your mailbox bring them in. Both go through the same checks.")
 busy = jobs.current() is not None
 # Fills a laptop screen without scrolling, and leaves room for the progress steps while one is running.
 height = f"clamp(270px, calc(100vh - {390 if busy else 230}px), 430px)"

@@ -84,7 +84,7 @@ Anyone who can open the app can change these. There are no user roles.
 
 ## Adding invoices
 
-**Add Invoices** takes both routes: upload a PDF, or let the mailbox bring them in. The files in `samples/` can be uploaded to
+**Invoice Intake** takes both routes: upload a PDF, or let the mailbox bring them in. The files in `samples/` can be uploaded to
 try it. **Email activity** in the email card opens a screen that shows what became of every attachment. There, a PDF's name opens the
 document, and the status beside it opens that invoice.
 

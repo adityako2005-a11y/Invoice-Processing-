@@ -49,7 +49,7 @@ def rules() -> None:
 def email() -> None:
     running = watcher.current()
     if not running:
-        st.info("No mailbox is connected. The Add Invoices page shows how to connect one. These settings apply once it is.")
+        st.info("No mailbox is connected. The Invoice Intake page shows how to connect one. These settings apply once it is.")
     with st.form("mail_settings"):
         st.markdown("#### Invoices by email")
         anyone = st.toggle("Process email from anyone", inbox.anyone_may_send(db),
