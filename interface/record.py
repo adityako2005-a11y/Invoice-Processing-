@@ -30,6 +30,8 @@ def show(result: dict, place: str, opens_on: str = "review") -> None:
     invoice; `opens_on` ("fields" or "review") only picks the tab shown first."""
     st.html(components.summary(result, _due(result)))
     st.html(components.tracker(result))
+    if split := components.order_split(result):
+        st.html(split)
     content = documents.find(result["file_hash"])
     targets = marks.targets(result)
     listed = trace.fields(result) if result["invoice"] else []

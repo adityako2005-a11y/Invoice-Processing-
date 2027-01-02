@@ -503,6 +503,21 @@ button.trow { cursor: pointer; transition: background var(--quick); }
 .porings li.sum b { font-size: 15px; }
 .porings li.sum.bad { color: var(--bad-ink); }
 .porings li.sum.warn { color: var(--warn-ink); }
+.summary b span { white-space: nowrap; }
+/* One invoice, several purchase orders: a card and a result for each */
+.ordersplit > div:last-child { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.ordersplit section { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--tone); border-radius: var(--radius); padding: 14px 18px; min-width: 0; }
+.ordersplit .passed { --tone: var(--good); }
+.ordersplit .failed { --tone: var(--bad); }
+.ordersplit .warning { --tone: var(--warn); }
+.ordersplit header { display: flex; align-items: flex-start; gap: 10px; }
+.ordersplit header > div { flex: 1; min-width: 0; }
+.ordersplit header b { font-size: 16px; font-weight: 600; }
+.ordersplit header p { margin: 0; font-size: 13px; color: var(--muted); }
+.ordersplit .pill { font-size: 13px; padding: 4px 12px; }
+.ordersplit dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 10px; padding: 10px 0; border-block: 1px solid var(--line); }
+.ordersplit dt { font-size: 12px; font-weight: 400; color: var(--muted); }
+.ordersplit dd { margin: 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .linerings { width: 100%; border-collapse: collapse; margin: 0; font-size: 13px; }
 .linerings th { border: 0; border-bottom: 1px solid var(--line); padding: 9px 18px; font-size: 12px; font-weight: 500; text-align: left; color: var(--muted); background: var(--subtle); }
 .linerings td { border: 0; border-bottom: 1px solid var(--line); padding: 12px 18px; vertical-align: middle; }

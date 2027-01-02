@@ -213,12 +213,54 @@ def summary(result: dict, due: tuple[str, str] | None = None) -> str:
     invoice = result["invoice"] or {}
     cells = [("building", "Supplier", escape(invoice.get("vendor_name") or "Not read")),
              ("coins", "Total (invoice)", escape(money(signed_amount(result), invoice.get("currency")) or "Not read")),
-             ("orderdoc", "Purchase order", escape(matched(result) or "None matched"))]
+             ("orderdoc", "Purchase order", ", ".join(f"<span>{escape(po)}</span>" for po in (matched(result) or "None matched").split(", ")))]
     if due:
         cells.append(("clock", due[0], escape(due[1])))
     return (f'<section class="summary {result["status"]}"><div>{status_badge(result["status"])}</div>'
             + "".join(f"<div>{icon(symbol)}<span><small>{label}</small><b>{value}</b></span></div>" for symbol, label, value in cells)
             + "</section>")
+
+
+def _by_order(result: dict) -> dict[str, list[dict]]:
+    """The checks made on each purchase order, when an invoice is billed to several. Empty for any other invoice."""
+    parts = result.get("allocations") or []
+    if len(parts) < 2 or result["invoice"]["document_type"] != "invoice":
+        return {}
+    return {part["po_number"]: [c for c in result["checks"] if c["detail"].startswith((part["po_number"] + ":", part["po_number"] + " is "))]
+            for part in parts}
+
+
+def _order_state(checks: list[dict]) -> str:
+    statuses = {c["status"] for c in checks}
+    return "failed" if "failed" in statuses else "warning" if statuses - {"passed"} else "passed"
+
+
+def _names(orders: list[str]) -> str:
+    return " and ".join(filter(None, (", ".join(orders[:-1]), orders[-1])))
+
+
+def order_split(result: dict) -> str:
+    """One card for each purchase order on the invoice, with its own result. Empty unless there are several."""
+    if not (found := _by_order(result)):
+        return ""
+    invoice, states, cards = result["invoice"], {number: _order_state(checks) for number, checks in found.items()}, ""
+    for part in result["allocations"]:
+        number, order, state = part["po_number"], part["purchase_order"], states[part["po_number"]]
+        items = "".join(f'<p>{escape(item["description"] or item["product_code"] or "(no description)")}</p>'
+                        for item in (invoice["line_items"][i] for i in part["lines"]))
+        stopped = [text for c in found[number] if c["status"] != "passed" for text in separate(c["detail"].removeprefix(number + ": "))]
+        why = bullets(stopped, order["currency"]) if stopped else '<ul class="findings"><li>Items, quantities, prices and amount passed every check</li></ul>'
+        word, tone = {"passed": ("Passed", "good"), "failed": ("Failed", "bad"), "warning": ("Not compared", "warn")}[state]
+        cards += (f'<section class="{state}"><header>{_mark(state)}<div><b>{escape(number)}</b>{items}</div>{_pill(word, tone)}</header>'
+                  f'<dl><div><dt>Billed on this invoice</dt><dd>{escape(money(part["amount"], order["currency"]) or "Not read")}</dd></div>'
+                  f'<div><dt>PO amount</dt><dd>{escape(money(order["total"], order["currency"]))}</dd></div></dl>{why}</section>')
+    stuck = [number for number, state in states.items() if state != "passed"]
+    note = f"{len(states) - len(stuck)} passed, {len(stuck)} did not." if stuck else "All passed."
+    if result["status"] == "pending_review":
+        note += f" The whole invoice waits until {_names(stuck)} is resolved." if stuck else " The invoice waits for another reason, listed below."
+    elif result["status"] == "approved" and stuck:
+        note += f" A reviewer accepted {_names(stuck)}."
+    return f'<div class="ordersplit">{section(f"{len(states)} purchase orders on this invoice", note)}<div>{cards}</div></div>'
 
 
 def card_head(symbol: str, title: str, tone: str = "") -> str:
@@ -234,6 +276,9 @@ def headline(result: dict) -> str:
     if not (row := discrepancies.focus(rows)):
         found = reasons(result)
         return f"{found[0].split('. ')[0].rstrip('.')}." if found else LABELS[result["status"]] + "."  # the first sentence only
+    states = {number: _order_state(checks) for number, checks in _by_order(result).items()}
+    if (good := [n for n, s in states.items() if s == "passed"]) and (bad := [n for n, s in states.items() if s == "failed"]):
+        return f"{_names(good)} passed, but {_names(bad)} did not."
     if row.kind == "amount":
         return f"{row.label.replace(' on', ' is above', 1) if row.percent is None else f'Total billed is {row.percent:.1f}% above the purchase order'}."
     if row.kind == "price":

@@ -141,6 +141,24 @@ def test_records_saved_before_this_existed_still_count(tmp_path):
     assert "PO-1001" in components.invoice_facts(old)
 
 
+def test_each_po_shows_its_own_result(tmp_path):
+    db = tmp_path / "m.db"
+    held = run(db, OVER, SAMPLES[OVER])
+    shown = components.order_split(held)
+    assert "2 purchase orders on this invoice" in shown and "until PO-1018 is resolved" in shown
+    good, bad = shown.split("<section")[1:]
+    assert "PO-1017" in good and "Passed" in good and "PO-1018" in bad and "Failed" in bad and "+25.0%" in bad
+    assert components.headline(held) == "PO-1017 passed, but PO-1018 did not."
+    done = review(held["run_id"], "Asha", True, "Agreed", {}, db)
+    assert "A reviewer accepted PO-1018." in components.order_split(done)
+
+
+def test_only_an_invoice_with_several_pos_is_split_on_screen(tmp_path):
+    both = components.order_split(run(tmp_path / "a.db", TWO, SAMPLES[TWO]))
+    assert both.count("Passed") == 2 and "Failed" not in both
+    assert components.order_split(run(tmp_path / "b.db", "01_clean_laptops.pdf", SAMPLES["01_clean_laptops.pdf"])) == ""
+
+
 def test_on_screen(app):  # noqa: F811
     process_on_screen(app, OVER)
     page = html(app)
