@@ -54,7 +54,7 @@ def html(app):
 
 
 def test_every_page_opens_with_no_history(app):
-    for page, title in ((shell.QUEUE, "Review Queue"), (shell.ORDERS, "Purchase Orders"), (shell.DASHBOARD, "Dashboard"),
+    for page, title in ((shell.QUEUE, "Review Queue"), (shell.ORDERS, "Purchase Orders"), (shell.SUPPLIERS, "Suppliers"), (shell.DASHBOARD, "Dashboard"),
                         (shell.INVOICES, "Invoices"), (shell.SETTINGS, "Settings"), (shell.PROCESS, "Add Invoices")):
         go(app, page)
         assert app.title[0].value == title

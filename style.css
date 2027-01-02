@@ -81,7 +81,7 @@
 .services span.down { background: var(--bad-bg); }
 
 /* Surfaces */
-.st-key-intake, .st-key-preview, .st-key-queue_table, .st-key-orders_table, .st-key-invoices_table, .st-key-reset_panel, .st-key-rules_panel, .st-key-look_panel, .st-key-gate,.panel, [data-testid="stMetric"],
+.st-key-intake, .st-key-preview, .st-key-queue_table, .st-key-orders_table, .st-key-invoices_table, .st-key-suppliers_table, .st-key-supplier_lists, .st-key-reset_panel, .st-key-rules_panel, .st-key-look_panel, .st-key-gate,.panel, [data-testid="stMetric"],
 [data-testid="stForm"], [data-testid="stCard"], [class*="st-key-document_"] { background: var(--surface); border-radius: var(--radius); box-shadow: var(--raised); }
 .st-key-intake, .st-key-preview, [class*="st-key-document_"] { padding: 12px 14px 14px; }
 /* The invoice stays in view beside the details */
@@ -250,25 +250,25 @@ h4.label { font-size: 13px; font-weight: 600; color: var(--ink); margin: 2px 0 6
 @media (max-width: 640px) { .ranking .share i { display: none; } .ranking :is(th, td) { padding: 8px 6px; } }
 
 /* Invoices page: the category tabs are the totals */
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) [data-testid="stButtonGroup"], :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) [data-testid="stButtonGroup"] > div:last-child { width: 100%; }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) [data-testid="stButtonGroup"] div:has(> button) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; width: 100%; }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button { --fill: var(--good-bg); --edge: var(--good-edge); --on: var(--good-ink); --wave: %238CCBAA; position: relative; display: flex; justify-content: flex-start; align-items: center; gap: 11px;
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) [data-testid="stButtonGroup"], :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) [data-testid="stButtonGroup"] > div:last-child { width: 100%; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) [data-testid="stButtonGroup"] div:has(> button) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; width: 100%; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button { --fill: var(--good-bg); --edge: var(--good-edge); --on: var(--good-ink); --wave: %238CCBAA; position: relative; display: flex; justify-content: flex-start; align-items: center; gap: 11px;
   height: 68px; margin: 0; padding: 8px 12px; border: 1px solid var(--edge) !important; border-radius: 10px !important; overflow: hidden; text-align: left;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40C30 40 45 18 70 24S100 6 120 4v36z' fill='%23ffffff' opacity='.7'/%3E%3C/svg%3E") right bottom / 62% 55% no-repeat, var(--fill) !important; }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button::before { content: ""; flex: none; width: 21px; height: 21px; background: var(--on); -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat; }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button > div, :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button > div > span { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button p { font-size: 12px; font-weight: 500; line-height: 1.25; color: var(--ink); white-space: normal; }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button strong { display: block; font-size: 21px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:hover { transform: translateY(-1px); box-shadow: 0 3px 9px rgb(22 28 43 / 10%); }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button[aria-checked="true"] { border: 2px solid var(--on) !important; box-shadow: 0 3px 10px rgb(22 28 43 / 14%); }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(1) { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E"); }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(2) { --fill: var(--busy-bg); --edge: var(--busy-edge); --on: var(--busy-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16'/%3E%3C/svg%3E"); }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(3) { --fill: var(--warn-bg); --edge: var(--warn-edge); --on: var(--warn-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(4) { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E"); }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(5) { --fill: var(--bad-tint); --edge: var(--bad-edge); --on: var(--bad-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E"); }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(6) { --fill: var(--violet-bg); --edge: var(--violet-edge); --on: var(--violet-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 9 5-9 5-9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E"); }
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(7) { --fill: var(--quiet-bg); --edge: var(--quiet-edge); --on: var(--quiet-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20zM12 10v4M12 17.5v.01'/%3E%3C/svg%3E"); }
-:is(.st-key-invoices_table, .st-key-orders_table, .st-key-queue_table) { background: var(--surface); padding: 12px; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button::before { content: ""; flex: none; width: 21px; height: 21px; background: var(--on); -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button > div, :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button > div > span { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button p { font-size: 12px; font-weight: 500; line-height: 1.25; color: var(--ink); white-space: normal; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button strong { display: block; font-size: 21px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:hover { transform: translateY(-1px); box-shadow: 0 3px 9px rgb(22 28 43 / 10%); }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button[aria-checked="true"] { border: 2px solid var(--on) !important; box-shadow: 0 3px 10px rgb(22 28 43 / 14%); }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:nth-of-type(1) { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E"); }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:nth-of-type(2) { --fill: var(--busy-bg); --edge: var(--busy-edge); --on: var(--busy-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16'/%3E%3C/svg%3E"); }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:nth-of-type(3) { --fill: var(--warn-bg); --edge: var(--warn-edge); --on: var(--warn-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:nth-of-type(4) { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E"); }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:nth-of-type(5) { --fill: var(--bad-tint); --edge: var(--bad-edge); --on: var(--bad-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E"); }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:nth-of-type(6) { --fill: var(--violet-bg); --edge: var(--violet-edge); --on: var(--violet-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 9 5-9 5-9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E"); }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:nth-of-type(7) { --fill: var(--quiet-bg); --edge: var(--quiet-edge); --on: var(--quiet-ink); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20zM12 10v4M12 17.5v.01'/%3E%3C/svg%3E"); }
+:is(.st-key-invoices_table, .st-key-orders_table, .st-key-queue_table, .st-key-suppliers_table) { background: var(--surface); padding: 12px; }
 .st-key-reg_columns { padding: 8px 48px 8px 10px; border-radius: var(--control); background: var(--subtle); }
 [class*="st-key-regline_"] { padding: 5px 6px 5px 10px; border-bottom: 1px solid var(--line); transition: background var(--quick); }
 [class*="st-key-regline_"]:hover { background: var(--hover); }
@@ -279,7 +279,7 @@ h4.label { font-size: 13px; font-weight: 600; color: var(--ink); margin: 2px 0 6
 .regrow .why { display: flex; gap: 4px; }
 .regrow .why .tag:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .regrow.invoices { grid-template-columns: minmax(80px, 1.5fr) 100px 122px minmax(150px, 1.2fr) 60px 82px 146px; }
-:is(.regrow.invoices, .regrow.orders):not(.head) { cursor: pointer; }
+:is(.regrow.invoices, .regrow.orders, .regrow.suppliers):not(.head) { cursor: pointer; }
 .regrow .via { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
 .regrow.head .via { font-size: 12px; }
 .regrow .via .ico { flex: none; width: 15px; height: 15px; color: var(--muted); }
@@ -288,12 +288,12 @@ h4.label { font-size: 13px; font-weight: 600; color: var(--ink); margin: 2px 0 6
 .st-key-orders_table .invname.lead { width: 84px; }
 .regrow .none { color: var(--muted); }
 .regrow.head { font-size: 12px; font-weight: 500; color: var(--muted); }
-:is([class*="st-key-inv_open_"], [class*="st-key-po_open_"], [class*="st-key-q_open_"]) button { justify-content: flex-start; min-height: 30px; padding: 0; }
-:is([class*="st-key-inv_open_"], [class*="st-key-po_open_"], [class*="st-key-q_open_"]) button > *, :is([class*="st-key-inv_open_"], [class*="st-key-po_open_"], [class*="st-key-q_open_"]) button > * > span { justify-content: flex-start; width: 100%; text-align: left; }
-:is([class*="st-key-inv_open_"], [class*="st-key-po_open_"], [class*="st-key-q_open_"]) button p { font-size: 13px; font-weight: 600; color: var(--accent); }
-:is([class*="st-key-inv_menu_"], [class*="st-key-po_menu_"], [class*="st-key-q_menu_"]) button { width: 30px; min-height: 30px; padding: 0; color: var(--muted); }
-:is([class*="st-key-inv_menu_"], [class*="st-key-po_menu_"], [class*="st-key-q_menu_"]) button [data-testid="stMarkdownContainer"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-:is([class*="st-key-inv_menu_"], [class*="st-key-po_menu_"], [class*="st-key-q_menu_"]) button > div > [aria-hidden="true"] { display: none; }
+:is([class*="st-key-inv_open_"], [class*="st-key-po_open_"], [class*="st-key-q_open_"], [class*="st-key-sup_open_"]) button { justify-content: flex-start; min-height: 30px; padding: 0; }
+:is([class*="st-key-inv_open_"], [class*="st-key-po_open_"], [class*="st-key-q_open_"], [class*="st-key-sup_open_"]) button > *, :is([class*="st-key-inv_open_"], [class*="st-key-po_open_"], [class*="st-key-q_open_"], [class*="st-key-sup_open_"]) button > * > span { justify-content: flex-start; width: 100%; text-align: left; }
+:is([class*="st-key-inv_open_"], [class*="st-key-po_open_"], [class*="st-key-q_open_"], [class*="st-key-sup_open_"]) button p { font-size: 13px; font-weight: 600; color: var(--accent); }
+:is([class*="st-key-inv_menu_"], [class*="st-key-po_menu_"], [class*="st-key-q_menu_"], [class*="st-key-sup_menu_"]) button { width: 30px; min-height: 30px; padding: 0; color: var(--muted); }
+:is([class*="st-key-inv_menu_"], [class*="st-key-po_menu_"], [class*="st-key-q_menu_"], [class*="st-key-sup_menu_"]) button [data-testid="stMarkdownContainer"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:is([class*="st-key-inv_menu_"], [class*="st-key-po_menu_"], [class*="st-key-q_menu_"], [class*="st-key-sup_menu_"]) button > div > [aria-hidden="true"] { display: none; }
 .st-key-reg_foot { padding: 4px 4px 0; }
 [data-testid="stSidebar"] > div:first-child { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 160' preserveAspectRatio='none'%3E%3Cpath d='M0 70C60 40 110 120 170 80S240 10 260 0v160H0z' fill='%238CCBAA' opacity='.16'/%3E%3Cpath d='M0 115c60-30 100 35 170 20s60-55 90-65v90H0z' fill='%238CCDC3' opacity='.22'/%3E%3C/svg%3E") left bottom / 100% 170px no-repeat; }
 /* On a laptop the method is one word, so vendors keep their room */
@@ -308,23 +308,30 @@ h4.label { font-size: 13px; font-weight: 600; color: var(--ink); margin: 2px 0 6
 .regrow .used i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .regrow .used b { display: block; height: 100%; background: var(--teal); }
 .regrow.orders.head .used { display: block; }
+/* And for suppliers, whose names are longer than a number */
+.st-key-suppliers_table .invname.lead { width: 196px; }
+[class*="st-key-sup_open_"] button p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.regrow.suppliers { grid-template-columns: 88px 54px 118px 96px minmax(158px, 1fr) 72px; gap: 10px; }
+.regrow.suppliers .why { padding-left: 8px; }
+.st-key-supplier_problems .meters.bars { columns: 1; }
+.regrow.suppliers.head .used { display: block; font-size: 12px; }
 /* Always one line to an invoice. A window too narrow for that scrolls the list sideways */
 .st-key-reg_list { overflow-x: auto; }
 [class*="st-key-regline_"], .st-key-reg_columns { flex-wrap: nowrap; min-width: 930px; }
 :is([class*="st-key-regline_"], .st-key-reg_columns) > * { flex: none; }
 :is([class*="st-key-regline_"], .st-key-reg_columns) > :has(.regrow) { flex: 1 1 0; min-width: 0; }
 @media (max-width: 1500px) {
-  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) [data-testid="stButtonGroup"] div:has(> button) { gap: 6px; }
-  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button { gap: 7px; padding: 8px; }
-  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button::before { width: 17px; height: 17px; }
-  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button p { font-size: 11.5px; }
+  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) [data-testid="stButtonGroup"] div:has(> button) { gap: 6px; }
+  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button { gap: 7px; padding: 8px; }
+  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button::before { width: 17px; height: 17px; }
+  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button p { font-size: 11.5px; }
 }
 @media (max-width: 1180px) {
-  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) [data-testid="stButtonGroup"] div:has(> button) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button:nth-of-type(1) { grid-column: span 2; }
+  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) [data-testid="stButtonGroup"] div:has(> button) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button:nth-of-type(1) { grid-column: span 2; }
 }
 @media (max-width: 900px) {
-  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) [data-testid="stButtonGroup"] div:has(> button) { grid-template-columns: 1fr 1fr; }
+  :is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) [data-testid="stButtonGroup"] div:has(> button) { grid-template-columns: 1fr 1fr; }
 }
 
 /* The traced result: each value joined to where it is printed */

@@ -26,4 +26,4 @@
 :is(.spot, .pin, .num, .spotkey li).warning { --tone: var(--warn-spot); }
 .spot.read { --tone: #0B5D52; }
 /* The category cards without the white wave */
-:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category) button { background: var(--fill) !important; }
+:is(.st-key-invoice_category, .st-key-order_category, .st-key-queue_category, .st-key-supplier_category) button { background: var(--fill) !important; }

@@ -130,6 +130,18 @@ To use the invoices in `samples/` instead, upload `data/purchase_orders.xlsx` on
 Upload the spreadsheet, keep the approval rules in Settings at their defaults, and process the invoices in number order: cases 4, 37, 38
 and 39 depend on earlier ones. `scripts/generate_test_pack.py` creates it again.
 
+## Suppliers
+
+One row for each supplier with a purchase order or an invoice, and a scorecard behind it. The figures are worked out from the saved
+runs when the page opens, without a model, and they never change a decision.
+
+- **Approved first time:** the share of its invoices approved without a person.
+- **Price difference:** billed unit prices against the purchase orders, weighted by quantity, before tax and discounts. Duplicates,
+  credit notes and lines that match no order are left out.
+- **Common problems:** the kinds of failed check, as the system found them, even if a reviewer approved the invoice later.
+
+A supplier that is not on the vendor list is shown under the name on its invoice. Quotations and other documents are not counted.
+
 ## Review
 
 The queue starts with the invoice due first. The due date is the one printed on the invoice. Without one it is estimated from the
@@ -244,6 +256,7 @@ A copy of each processed PDF is kept so reviewers can see the original. **Reset 
 | `interface/recent.py` | Tags, names and amounts shared by the listing pages |
 | `interface/register.py` | The list on the Invoices page |
 | `interface/order_register.py` | The list on the Purchase Orders page. A row opens like an invoice's |
+| `interface/scorecard.py`, `interface/supplier_register.py` | Supplier figures; the list on the Suppliers page |
 | `interface/queue_register.py` | The list on the Review Queue page |
 | `interface/trace.py` | Joins each value read to where it is printed on the PDF |
 | `apkit/validation.py` | Completeness, date and arithmetic checks |
@@ -252,7 +265,7 @@ A copy of each processed PDF is kept so reviewers can see the original. **Reset 
 | `apkit/settings.py` | Rules and other settings changed in the app |
 | `apkit/pipeline.py` | Runs the stages, decides and records the result |
 | `apkit/review.py` | Records a reviewer's corrections and decision |
-| `app.py`, `app_pages/` | Entry point and the six pages |
+| `app.py`, `app_pages/` | Entry point and the seven pages |
 | `interface/` | Screen components: sidebar and header, PDF viewer, tables, charts, background analysis |
 | `interface/discrepancies.py`, `interface/marks.py` | Findings as invoice against PO; which printed values to mark in the preview |
 | `interface/insight.py` | Dashboard, queue and PO utilisation figures |

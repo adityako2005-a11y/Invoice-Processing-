@@ -11,12 +11,12 @@ from apkit import inbox, storage
 from . import data, insight, jobs
 from .text import plain
 
-PROCESS, QUEUE, INVOICES, ORDERS, DASHBOARD, SETTINGS = (f"app_pages/{name}.py" for name in (
-    "process", "review_queue", "invoices", "orders", "dashboard", "settings"))
+PROCESS, QUEUE, INVOICES, ORDERS, SUPPLIERS, DASHBOARD, SETTINGS = (f"app_pages/{name}.py" for name in (
+    "process", "review_queue", "invoices", "orders", "suppliers", "dashboard", "settings"))
 
 
 ICONS = {"Add Invoices": "upload_file", "Review Queue": "fact_check", "Invoices": "description",
-         "Purchase Orders": "receipt_long", "Dashboard": "monitoring", "Settings": "settings"}
+         "Purchase Orders": "receipt_long", "Suppliers": "storefront", "Dashboard": "monitoring", "Settings": "settings"}
 
 
 def pages() -> dict[str, list]:
@@ -25,7 +25,7 @@ def pages() -> dict[str, list]:
         return st.Page(path, title=title, icon=f":material/{ICONS[title]}:", **options)
     return {
         "Work": [page(PROCESS, "Add Invoices", default=True), page(QUEUE, "Review Queue")],
-        "Records": [page(INVOICES, "Invoices"), page(ORDERS, "Purchase Orders")],
+        "Records": [page(INVOICES, "Invoices"), page(ORDERS, "Purchase Orders"), page(SUPPLIERS, "Suppliers")],
         "Manage": [page(DASHBOARD, "Dashboard"), page(SETTINGS, "Settings")],
     }
 

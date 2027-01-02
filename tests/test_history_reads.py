@@ -14,7 +14,7 @@ def reads(monkeypatch):
     return made
 
 
-@pytest.mark.parametrize("page", ["process", "review_queue", "invoices", "orders", "dashboard", "settings"])
+@pytest.mark.parametrize("page", ["process", "review_queue", "invoices", "orders", "suppliers", "dashboard", "settings"])
 def test_each_page_reads_it_once(app, reads, page):  # noqa: F811
     app.run()
     reads.clear()
