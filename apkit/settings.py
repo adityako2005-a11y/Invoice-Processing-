@@ -1,6 +1,7 @@
 """Settings that people change in the app. Kept in the database, so every copy of the app that shares it agrees."""
 
 import json
+import re
 
 from pydantic import BaseModel, Field
 
@@ -36,3 +37,15 @@ def load(db: Database) -> Rules:
 
 def save(rules: Rules, db: Database) -> None:
     write("rules", rules.model_dump(), db)
+
+
+def send_from(db: Database) -> str:
+    """The Gmail account that vendor emails are written in, or "" for whichever one the browser opens."""
+    return read("send_from", "", db)
+
+
+def set_send_from(address: str, db: Database) -> None:
+    address = address.strip().lower()
+    if address and not re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>.]+", address):
+        raise ValueError(f"'{address}' is not an email address.")
+    write("send_from", address, db)

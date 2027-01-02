@@ -182,12 +182,15 @@ def _findings(result: dict, place: str, narrow: bool) -> None:
 def _compose(result: dict, subject: str, body: str) -> None:
     key = result["run_id"]
     st.caption("Check it before sending. Nothing is sent from this app.")
+    if sender := settings.send_from(storage.DEFAULT_DB):
+        st.text_input("From", sender, key=f"mail_from_{key}", disabled=True,
+                      help="Change it under Settings, Email. Your browser must be signed in to this Gmail account.")
     to = st.text_input("To", (result.get("email") or {}).get("sender", ""), key=f"mail_to_{key}",
                        placeholder="supplier@example.com").strip()
     subject = st.text_input("Subject", subject, key=f"mail_subject_{key}")
     body = st.text_area("Message", body, height=340, key=f"mail_body_{key}")
     with st.container(horizontal=True, vertical_alignment="center"):
-        st.link_button("Open in Gmail", vendor_email.gmail_link(to, subject, body), type="primary", icon=":material/open_in_new:")
+        st.link_button("Open in Gmail", vendor_email.gmail_link(to, subject, body, sender), type="primary", icon=":material/open_in_new:")
         st.link_button("Open in email app", vendor_email.mail_link(to, subject, body), icon=":material/mail:")
     st.caption("After editing, click outside the box before opening, so the change is carried over.")
     if result["status"] == "pending_review":

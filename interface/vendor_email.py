@@ -140,10 +140,11 @@ def draft(result: dict) -> tuple[str, str] | None:
     return f"Query on {name} {subject_code(result['run_id'])}", body
 
 
-def gmail_link(to: str, subject: str, body: str) -> str:
-    """Opens Gmail with the message filled in. It is sent only if the person presses Send there."""
-    return "https://mail.google.com/mail/?" + urlencode({"view": "cm", "fs": 1, "to": to, "su": subject, "body": body},
-                                                        quote_via=quote)
+def gmail_link(to: str, subject: str, body: str, account: str = "") -> str:
+    """Opens Gmail with the message filled in, in `account` if the browser is signed in to it. It is sent only if the
+    person presses Send there."""
+    return "https://mail.google.com/mail/?" + urlencode({**({"authuser": account} if account else {}), "view": "cm", "fs": 1,
+                                                         "to": to, "su": subject, "body": body}, quote_via=quote)
 
 
 def mail_link(to: str, subject: str, body: str) -> str:

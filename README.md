@@ -69,7 +69,8 @@ also recognised by the reference in its subject, and must come from the address 
 - A person decides if anything else changed, such as the bank account or a quantity nobody asked about, or if it was
   emailed from another address than expected. New dates and recalculated totals are expected. The first version then stays open until that decision.
 - A rejected first version stays rejected. An approved invoice is never replaced, and a reply without a PDF is not read.
-- The reply must reach the connected mailbox, so send the email from that account.
+- The reply must reach the connected mailbox, so send the email from that account. Enter it under **Settings**, **Email**, and
+  **Open in Gmail** opens the draft there, if the browser is signed in to it.
 
 `edge_pack/corrected_replies/` has replies to try: a correct one for edge cases 16 and 17, and one for 17 with a changed bank account.
 

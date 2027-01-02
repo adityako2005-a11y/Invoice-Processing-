@@ -57,8 +57,13 @@ def email() -> None:
         senders = st.text_area("Approved senders, one per line", "\n".join(inbox.approved_senders(db)), height=130,
                                placeholder="billing@supplier.com\n@company.com",
                                help="Used only when the switch above is off. @company.com approves everyone at that company.")
+        st.markdown("#### Emails to vendors")
+        sender = st.text_input("Send vendor emails from", settings.send_from(db), placeholder="accounts@gmail.com", width=420,
+                               help="Open in Gmail uses this account, if your browser is signed in to it. Use the connected "
+                                    "mailbox, so that corrected invoices sent in reply are picked up.")
         if st.form_submit_button("Save email settings", type="primary"):
             try:
+                settings.set_send_from(sender, db)
                 inbox.set_approved_senders(senders.splitlines(), db)
             except ValueError as error:
                 st.error(plain(error))

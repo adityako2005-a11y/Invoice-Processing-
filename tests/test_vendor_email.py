@@ -2,8 +2,12 @@
 
 from urllib.parse import parse_qs, urlsplit
 
-from interface import vendor_email
+import pytest
+
+from apkit import settings, storage
+from interface import shell, vendor_email
 from test_insight import history_of
+from test_stage_4 import app, go, pick, process as process_on_screen  # noqa: F401
 
 
 def runs(tmp_path, *numbers):
@@ -34,6 +38,26 @@ def test_our_own_approval_limit_is_not_the_suppliers_business(tmp_path):
     result = dict(runs(tmp_path, "01")["01"], status="pending_review")
     result["checks"] = [{"name": "approval_limit", "status": "failed", "detail": "x", "rejects": False}]
     assert vendor_email.draft(result) is None
+
+
+def test_gmail_opens_in_the_chosen_account(tmp_path):
+    db = tmp_path / "s.db"
+    assert settings.send_from(db) == "" and "authuser" not in vendor_email.gmail_link("a@c.example", "Q", "B")
+    settings.set_send_from(" Accounts@Buyer.example ", db)
+    link = vendor_email.gmail_link("a@c.example", "Q", "B", settings.send_from(db))
+    assert parse_qs(urlsplit(link).query)["authuser"] == ["accounts@buyer.example"]
+    with pytest.raises(ValueError):
+        settings.set_send_from("not an address", db)
+
+
+def test_the_account_is_set_on_screen_and_shown_in_the_draft(app):  # noqa: F811
+    go(app, shell.SETTINGS)
+    pick(app.text_input, "Send vendor emails from").input("accounts@buyer.example")
+    pick(app.button, "Save email settings").click().run()
+    assert not app.exception and settings.send_from(storage.DEFAULT_DB) == "accounts@buyer.example"
+    process_on_screen(app, "05_over_tolerance.pdf")
+    pick(app.button, "Draft vendor email").click().run()
+    assert not app.exception and pick(app.text_input, "From").value == "accounts@buyer.example"
 
 
 def test_the_links_carry_the_text_unchanged():
