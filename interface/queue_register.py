@@ -5,6 +5,8 @@ from html import escape
 
 import streamlit as st
 
+from apkit import followup
+
 from . import insight
 from .recent import _amount, _kinds, _name
 from .text import day, due_in, plain
@@ -57,7 +59,7 @@ def _row(run: dict, single: bool, terms: int, today: date) -> str:
             f'<span class="why" title="{escape(", ".join(insight.exceptions(run)))}">{_kinds(run)}</span>'
             f'<span class="po" title="{order}">{order}</span>'
             f'{_due(run, terms, today)}'
-            f'<span class="when" title="Submitted {run["uploaded_at"][:16].replace("T", " ")} UTC">{_waited(run)}</span></div>')
+            f'<span class="when" title="Submitted {run["uploaded_at"][:16].replace("T", " ")} UTC">{'<b class="onvendor" title="Waiting for the vendor to send a corrected invoice">Vendor</b>' if followup.waiting(run) else _waited(run)}</span></div>')
 
 
 def _open(run_id: str) -> None:

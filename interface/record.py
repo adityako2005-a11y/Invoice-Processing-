@@ -8,7 +8,7 @@ import re
 
 import streamlit as st
 
-from apkit import settings, storage
+from apkit import followup, settings, storage
 from apkit.review import AMOUNTS, ReviewError, review
 
 from . import components, corrections, data, documents, insight, jobs, marks, shell, trace, vendor_email, viewer
@@ -19,6 +19,8 @@ def header(result: dict, section: str, title: str):
     """The heading of an opened invoice, the same on every page. Returns the slot for the page's own buttons."""
     stopped = result["status"] != "approved"
     tags = "".join(f'<span class="tag red">{escape(kind)}</span>' for kind in insight.exceptions(result)) if stopped else ""
+    if followup.waiting(result):
+        tags += '<span class="tag blue">Waiting for vendor</span>'
     received = result.get("uploaded_at")  # missing only if the history was cleared since
     subtitle = components.headline(result) if stopped or not received else f"Received {received[:16].replace('T', ' at ')} UTC."
     return shell.header(section, title, subtitle, trail=insight.field(result, "invoice_number") or result["filename"],
@@ -30,6 +32,7 @@ def show(result: dict, place: str, opens_on: str = "review") -> None:
     invoice; `opens_on` ("fields" or "review") only picks the tab shown first."""
     st.html(components.summary(result, _due(result)))
     st.html(components.tracker(result))
+    _versions(result, place)
     if split := components.order_split(result):
         st.html(split)
     content = documents.find(result["file_hash"])
@@ -57,6 +60,56 @@ def show(result: dict, place: str, opens_on: str = "review") -> None:
         with st.expander("**Validation and audit** :gray[Every check, line and step behind this result]", expanded=True,
                          icon=":material/verified_user:"):
             _details(result, place)
+
+
+def _open(run_id: str) -> None:
+    st.session_state["history_run"] = run_id
+    st.switch_page(shell.INVOICES)
+
+
+def _versions(result: dict, place: str) -> None:
+    """Links a corrected invoice and the version it replaced, and shows what is different."""
+    if changed := components.correction(result):
+        st.html(changed)
+    other, label = (result.get("correction") or {}).get("of"), "Open the earlier version"
+    if result["status"] == "replaced":
+        other, label = result["replaced_by"], "Open the corrected invoice"
+    if other and any(r["run_id"] == other for r in data.history()) and st.button(
+            label, key=f"version_{place}_{result['run_id']}", icon=":material/compare_arrows:"):
+        _open(other)
+
+
+def _asked(result: dict, place: str, message: tuple[str, str] | None) -> None:
+    """In place of the next step, once the supplier has been emailed."""
+    key = f"{place}_{result['run_id']}"
+    reply = next((r["run_id"] for r in data.history() if r["status"] == "pending_review"
+                  and (r.get("correction") or {}).get("of") == result["run_id"]), None)
+    asked = result["request"]
+    title, text = ("A corrected invoice needs your check", "It was not accepted automatically. Open it to see why.") if reply else (
+        "Waiting for the vendor", f"Asked {', '.join(asked['to'])} on {day(asked['sent_at'])}. A corrected invoice from there is checked automatically.")
+    st.html(f'<div class="advice">{components.icon("clock")}<div><small>Correction requested</small><b>{escape(title)}</b>'
+            f"<p>{escape(text)}</p></div></div>")
+    if reply:
+        if st.button("Open it", type="primary", key=f"reply_{key}"):
+            _open(reply)
+        return
+    with st.container(horizontal=True, width="content", gap="xsmall"):
+        if message and st.button("Email again", key=f"vendor_email_{key}", icon=":material/mail:"):
+            _compose(result, *message)
+        if st.button("Stop waiting", type="tertiary", key=f"withdraw_{key}", help="Use this if the email was not sent"):
+            _request(result, lambda: followup.withdraw(result["run_id"], storage.DEFAULT_DB))
+
+
+def _request(result: dict, change) -> None:
+    """Saves or takes back a request, and shows the page again."""
+    try:
+        updated = change()
+    except followup.RequestError as error:
+        st.error(plain(error))
+        return
+    if st.session_state.get("result", {}).get("run_id") == updated["run_id"]:
+        st.session_state["result"] = updated
+    st.rerun()
 
 
 def _due(result: dict) -> tuple[str, str] | None:
@@ -94,6 +147,9 @@ def _suggested(result: dict, place: str) -> None:
     if why:
         title, text = "Phone the supplier, using a number you already have", f"No vendor email is drafted, because {why}."
     with st.container(key=f"suggest_{place}", horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
+        if followup.waiting(result):
+            _asked(result, place, message)
+            return
         st.html(f'<div class="advice">{components.icon("spark")}<div><small>Suggested action</small><b>{escape(title)}</b>'
                 f"<p>{escape(text)}</p></div></div>")
         if message and st.button("Draft vendor email", type="primary", icon=":material/mail:",
@@ -107,8 +163,7 @@ def _findings(result: dict, place: str, narrow: bool) -> None:
     earlier = insight.duplicate_of(result)
     if earlier and any(r["run_id"] == earlier for r in data.history()) and st.button(
             "Open the earlier invoice", key=f"earlier_{place}_{result['run_id']}"):
-        st.session_state["history_run"] = earlier
-        st.switch_page(shell.INVOICES)
+        _open(earlier)
     if not (result["invoice"] or result.get("review")):
         return
     with st.container(key=f"verdict_{place}", border=True, gap="small"):
@@ -133,6 +188,13 @@ def _compose(result: dict, subject: str, body: str) -> None:
         st.link_button("Open in Gmail", vendor_email.gmail_link(to, subject, body), type="primary", icon=":material/open_in_new:")
         st.link_button("Open in email app", vendor_email.mail_link(to, subject, body), icon=":material/mail:")
     st.caption("After editing, click outside the box before opening, so the change is carried over.")
+    if result["status"] == "pending_review":
+        with st.container(key="mark_sent", horizontal=True, vertical_alignment="center", horizontal_alignment="distribute", border=True):
+            st.markdown("**Sent it?** The invoice then waits for the vendor, and a corrected PDF sent back from this address is "
+                        "checked automatically.", width="stretch")
+            sent = st.button("Mark as sent", icon=":material/check:", key=f"mail_sent_{key}")
+        if sent:
+            _request(result, lambda: followup.ask(key, to, storage.DEFAULT_DB))
 
 
 def _details(result: dict, place: str) -> None:

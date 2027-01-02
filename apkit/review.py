@@ -4,7 +4,7 @@ import math
 import re
 from datetime import date, datetime, timezone
 
-from . import refdata, settings, storage
+from . import followup, refdata, settings, storage
 from .database import Database, locked
 from .matching import normalise_ref, po_references
 from .models import Invoice
@@ -61,6 +61,9 @@ def review(run_id: str, reviewer: str, approve: bool, reason: str, corrections: 
             "reviewed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })
         storage.write(ledger, int(run_id.rsplit("-", 1)[1]), run)
+        original = followup.original_of(run, history) if approve else None
+        if original and original["status"] == Status.PENDING_REVIEW:  # a correction was accepted, so the first version is settled
+            storage.write(ledger, int(original["run_id"].rsplit("-", 1)[1]), followup.replace(original, run))
     return run
 
 

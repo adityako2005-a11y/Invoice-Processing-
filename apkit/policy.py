@@ -32,6 +32,7 @@ class Status(str, Enum):
     APPROVED = "approved"  # ready for an authorised approver, not paid
     PENDING_REVIEW = "pending_review"
     REJECTED = "rejected"
+    REPLACED = "replaced"  # the supplier sent a corrected version, which has its own record
     PROCESSING_ERROR = "processing_error"  # technical failure, never a business rejection
 
 
@@ -39,5 +40,6 @@ NEXT_ACTION = {
     Status.APPROVED: "Send to an authorised approver.",
     Status.PENDING_REVIEW: "An accounts payable reviewer should resolve the failed checks.",
     Status.REJECTED: "Do not process. Tell the sender why.",
+    Status.REPLACED: "Nothing to do here. Use the corrected invoice instead.",
     Status.PROCESSING_ERROR: "Fix the file or service problem, then upload again.",
 }

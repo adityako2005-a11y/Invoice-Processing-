@@ -12,7 +12,7 @@ def runs(tmp_path, *numbers):
 
 def test_an_overcharge_is_set_out_in_figures(tmp_path):
     subject, body = vendor_email.draft(runs(tmp_path, "05")["05"])
-    assert subject == "Query on invoice SIC-7781"
+    assert subject.startswith("Query on invoice SIC-7781 [Ref 20") and subject.endswith("-0001]")
     assert "Dear Sharda Industrial Components" in body and "₹12,98,000.00" in body
     assert "₹13,750.00" in body and "₹12,500.00" in body and "(+10.0%)" in body
     assert "RUN-" not in body and "tolerance" not in body

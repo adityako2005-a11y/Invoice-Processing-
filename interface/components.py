@@ -91,7 +91,7 @@ def tracker(result: dict) -> str:
              ("AI data extraction", "passed" if read else "failed" if opened else "skipped"),
              *((stage, worst(names)) for stage, names in STAGES.items())]
     status = result["status"]
-    last = {"approved": "passed", "pending_review": "warning", "rejected": "failed", "processing_error": "skipped"}[status]
+    last = {"approved": "passed", "pending_review": "warning", "rejected": "failed", "replaced": "passed", "processing_error": "skipped"}[status]
     return _tracker([(label, state, _WORDS[state]) for label, state in steps]
                     + [("Final decision", last, "No decision" if status == "processing_error" else LABELS[status])])
 
@@ -99,7 +99,7 @@ def tracker(result: dict) -> str:
 def trail(result: dict) -> str:
     """Who did what to this invoice, in order."""
     source, invoice, reviewed = result.get("email"), result["invoice"], result.get("review")
-    before = reviewed["system_decision"] if reviewed else result
+    before = reviewed["system_decision"] if reviewed else {**result, **(result.get("before") or {})}
     pages = f"{result['page_count']} page{'' if result['page_count'] == 1 else 's'}" if result["page_count"] else "The file could not be opened"
     kind = {True: ", scanned image", False: ", text PDF", None: ""}[result["scanned"]]
     steps = [("Intake", "Received", f"By email from {source['sender'] or 'an unknown sender'}" if source else "Uploaded by hand",
@@ -110,6 +110,12 @@ def trail(result: dict) -> str:
         passed = sum(c["status"] == "passed" for c in before["checks"])
         steps.append(("Rules", "Checked", f"{passed} of {len(before['checks'])} checks passed", ""))
     steps.append(("Rules" if invoice else "Intake", LABELS[before["status"]], reasons(before), ""))
+    if asked := result.get("request"):
+        steps.append(("Person", "Vendor asked", f"A corrected invoice was requested from {', '.join(asked['to'])}",
+                      f"{day(asked['sent_at'])}, {asked['sent_at'][11:16]} UTC"))
+    if result["status"] == "replaced":
+        steps.append(("Rules", "Replaced", "A corrected invoice from the supplier took its place",
+                      f"{day(result['replaced_at'])}, {result['replaced_at'][11:16]} UTC"))
     if reviewed:
         fixed = len(reviewed["changes"])
         steps.append(("Person", LABELS[reviewed["decision"]], f"{reviewed['reviewer']}: {reviewed['reason']}" + (
@@ -263,6 +269,26 @@ def order_split(result: dict) -> str:
     return f'<div class="ordersplit">{section(f"{len(states)} purchase orders on this invoice", note)}<div>{cards}</div></div>'
 
 
+def correction(result: dict) -> str:
+    """A corrected invoice beside the version it replaces: each value that is different, and whether it was asked for."""
+    changes, currency = (result.get("correction") or {}).get("changes"), (result["invoice"] or {}).get("currency")
+    if not changes:
+        return ""
+
+    def shown(change: dict, value) -> str:
+        if value is None:
+            return "None"
+        return {"money": lambda: money(value, currency), "number": lambda: f"{value:,g}", "date": lambda: day(value)}.get(change["kind"], lambda: value)()
+
+    pills = {True: ("Asked for", "good"), None: ("Recalculated", "muted"), False: ("Not asked for", "bad")}
+    rows = "".join(f'<tr><th scope="row">{escape(c["field"])}</th><td>{escape(shown(c, c["from"]))}</td><td><b>{escape(shown(c, c["to"]))}</b></td>'
+                   f'<td>{_pill("New date", "muted") if c["asked"] is None and c["kind"] == "date" else _pill(*pills[c["asked"]])}</td></tr>' for c in sorted(changes, key=lambda c: (False, True, None).index(c["asked"])))
+    check = next((c for c in result["checks"] if c["name"] == "correction"), None)
+    note = "" if not check else "Only what was asked for has changed." if check["status"] == "passed" else "Something else needs checking first."
+    return (f'<div class="changes">{section("Corrected invoice: what changed", note)}<div class="scroll"><table><thead><tr><th>Value</th>'
+            f"<th>Earlier version</th><th>This version</th><th>Result</th></tr></thead><tbody>{rows}</tbody></table></div></div>")
+
+
 def card_head(symbol: str, title: str, tone: str = "") -> str:
     return f'<div class="cardhead {tone}">{icon(symbol)}<h3>{escape(title)}</h3></div>'
 
@@ -380,16 +406,19 @@ def decision(result: dict) -> str:
         rows, others = _discrepancies(result)
         listed = "".join(f"<li>{_num(n)}<div>{inner}</div></li>" for n, (inner, _) in enumerate(others, len(rows) + 1))
         body = f"<h4>{_REASONS[status]}</h4>" + _side_by_side(rows, paid_in) + (f'<ol class="numbered">{listed}</ol>' if listed else "")
+    elif status == "replaced":
+        body = "<h4>Why it was held</h4>" + bullets(reasons({**result, **result["before"]}), currency)
     else:  # nothing to number; with no decision to review, how to try again is the useful part
         body = bullets(reasons(result) + ([result["next_action"]] if status == "processing_error" else []), currency)
-    title, symbol = {"approved": ("Approval summary", "check"), "processing_error": ("Processing issue", "alert")}.get(
+    title, symbol = {"approved": ("Approval summary", "check"), "processing_error": ("Processing issue", "alert"),
+                     "replaced": ("Replaced by a corrected invoice", "check")}.get(
         status, ("Discrepancy overview", "alert"))
     return f'<section class="decision {status}">{card_head(symbol, title)}{flag}{_focus(rows, paid_in)}{body}</section>'
 
 
 def settled(result: dict) -> str:
     """In place of the form when the rules decided and nobody had to."""
-    return (f'<div class="settled {result["status"]}">{_mark("passed" if result["status"] == "approved" else "failed")}'
+    return (f'<div class="settled {result["status"]}">{_mark("failed" if result["status"] == "rejected" else "passed")}'
             f'<div><b>{LABELS[result["status"]]}</b><p>{escape(result["next_action"])}</p></div></div>')
 
 
@@ -679,8 +708,8 @@ def ranking(rows: list[dict]) -> str:
             f"<tbody>{body}</tbody></table></div>")
 
 
-def colour_key() -> str:
-    return '<ul class="key">' + "".join(f'<li class="{s}"><i aria-hidden="true"></i>{label}</li>' for s, label in LABELS.items()) + "</ul>"
+def colour_key(statuses=LABELS) -> str:
+    return '<ul class="key">' + "".join(f'<li class="{s}"><i aria-hidden="true"></i>{label}</li>' for s, label in LABELS.items() if s in statuses) + "</ul>"
 
 
 def bars(counts: list[tuple[str, int]]) -> str:

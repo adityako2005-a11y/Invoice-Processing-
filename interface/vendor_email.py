@@ -5,6 +5,7 @@ It is filled in from the failed checks, never written by a model, so it cannot s
 
 from urllib.parse import quote, urlencode
 
+from apkit.followup import subject_code
 from apkit.matching import normalise_ref
 from apkit.models import Invoice
 from apkit.rules import gst_charged
@@ -20,6 +21,7 @@ _DO_NOT_WRITE = {
     "document_instructions": "the document contains text aimed at an AI",
     "vendor_identity": "the supplier could not be identified",
     "vendor_status": "the supplier is not approved",
+    "correction": "the corrected invoice is not what was asked for",
 }
 _COMPARED = ("line_match", "goods_receipt", "extra_charges", "po_tax", "amount")
 _AS_RECORDED = ("po_status", "po_validity", "currency", "credit_match", "credit_amount", "credit_lines",
@@ -135,7 +137,7 @@ def draft(result: dict) -> tuple[str, str] | None:
         "Kind regards,",
         "Accounts Payable",
     ])
-    return f"Query on {name}", body
+    return f"Query on {name} {subject_code(result['run_id'])}", body
 
 
 def gmail_link(to: str, subject: str, body: str) -> str:

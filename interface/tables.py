@@ -11,11 +11,11 @@ from .insight import EXCEPTIONS, LABELS, NOT_AN_INVOICE, UNREADABLE
 
 PAGE_SIZE = 10
 AMOUNT = st.column_config.NumberColumn(format="localized")
-STATUS = st.column_config.MultiselectColumn(options=list(LABELS.values()), color=["green", "orange", "red", "gray"])
+STATUS = st.column_config.MultiselectColumn(options=list(LABELS.values()), color=["green", "orange", "red", "violet", "gray"])
 PO_STATUS = st.column_config.MultiselectColumn(options=["Open", "On hold", "Closed", "Cancelled"],
                                                color=["green", "orange", "gray", "red"])
 TAGS = st.column_config.MultiselectColumn(width=165, options=[*EXCEPTIONS, NOT_AN_INVOICE, UNREADABLE],
-                                          color=["yellow", "red", "orange", "violet", "blue", "red", "violet", "gray", "gray"])
+                                          color=["yellow", "red", "orange", "violet", "blue", "red", "violet", "red", "gray", "gray"])
 
 
 def export(runs: list[dict], terms: int = 0) -> bytes:

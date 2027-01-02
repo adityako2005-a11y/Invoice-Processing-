@@ -388,6 +388,7 @@ button.trow { cursor: pointer; transition: background var(--quick); }
 .id { font-family: var(--mono); font-size: 12px; font-variant-numeric: slashed-zero; }
 .badge.approved { color: var(--good-ink); background: var(--good-bg); }
 .badge.pending_review { color: var(--warn-ink); background: var(--warn-bg); }
+.badge.replaced { color: var(--violet-ink); background: var(--violet-bg); }
 .badge.rejected, .badge.processing_error { color: var(--bad-ink); background: var(--bad-bg); }
 .mark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 13px;
         flex: none; background: var(--subtle); color: var(--muted); }
@@ -504,6 +505,13 @@ button.trow { cursor: pointer; transition: background var(--quick); }
 .porings li.sum.bad { color: var(--bad-ink); }
 .porings li.sum.warn { color: var(--warn-ink); }
 .summary b span { white-space: nowrap; }
+.onvendor { font-weight: 600; color: var(--busy-ink); }
+/* A corrected invoice against the version it replaces */
+.changes table { width: 100%; border-collapse: collapse; margin: 0; font-size: 13.5px; }
+.changes :is(th, td) { border: 0; border-bottom: 1px solid var(--line); padding: 9px 18px; text-align: left; font-weight: 400; font-variant-numeric: tabular-nums; }
+.changes thead th { font-size: 12px; color: var(--muted); background: var(--subtle); }
+.changes tbody th, .changes td b { font-weight: 600; }
+.changes tr:last-child > * { border-bottom: 0; }
 /* One invoice, several purchase orders: a card and a result for each */
 .ordersplit > div:last-child { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
 .ordersplit section { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--tone); border-radius: var(--radius); padding: 14px 18px; min-width: 0; }
@@ -668,11 +676,13 @@ button.trow { cursor: pointer; transition: background var(--quick); }
 .split .approved { background: var(--good); }
 .split .pending_review { background: var(--warn); }
 .split .rejected { background: var(--bad); }
+.split .replaced { background: var(--violet); }
 :is(.breakdown, .key) { list-style: none; margin: 0 !important; padding: 0 !important; }
 :is(.breakdown, .key) i { width: 9px; height: 9px; border-radius: 3px; background: var(--quiet); flex: none; }
 :is(.breakdown, .key) .approved i { background: var(--good); }
 :is(.breakdown, .key) .pending_review i { background: var(--warn); }
 :is(.breakdown, .key) .rejected i { background: var(--bad); }
+:is(.breakdown, .key) .replaced i { background: var(--violet); }
 .breakdown li { display: flex; align-items: center; gap: 9px; margin: 0 !important; padding: 8px 0; font-size: 13px; border-top: 1px solid var(--line); }
 .breakdown li:first-child { border-top: 0; }
 .breakdown span { flex: 1; }
@@ -805,6 +815,7 @@ button.trow { cursor: pointer; transition: background var(--quick); }
 [class*="st-key-state_approved_"] button { --fill: var(--good-bg); --edge: var(--good-edge); --on: var(--good-ink); }
 [class*="st-key-state_pending_review_"] button { --fill: var(--warn-bg); --edge: var(--warn-edge); --on: var(--warn-ink); }
 [class*="st-key-state_rejected_"] button { --fill: var(--bad-tint); --edge: var(--bad-edge); --on: var(--bad-ink); }
+[class*="st-key-state_replaced_"] button { --fill: var(--violet-bg); --edge: var(--violet-edge); --on: var(--violet-ink); }
 [class*="st-key-state_processing_error_"] button { --fill: var(--quiet-bg); --edge: var(--quiet-edge); --on: var(--quiet-ink); }
 [class*="st-key-state_"] button { background: var(--fill) !important; border-color: var(--edge) !important; color: var(--on) !important; }
 [class*="st-key-state_"] button:hover { filter: brightness(.96); }

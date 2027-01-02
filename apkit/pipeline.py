@@ -5,7 +5,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import refdata, settings, storage
+from . import followup, refdata, settings, storage
 from .credit import credit_checks, unsigned
 from .database import Database, Error as DatabaseError, locked
 from .extraction import ExtractionError, extract_invoice
@@ -50,6 +50,7 @@ def process(filename: str, content: bytes, extract=extract_invoice, db: Database
         "email": source,  # sender, subject and time received, when it came from the inbox
         "allocations": [],  # one entry per PO, only when the invoice covers several; matched_po is then None
         "billed_amount": None, "exchange_rate": None, "credited_run": None,
+        "correction": None,  # the held invoice that this one corrects, and what changed
         "review": None, "billed_before": None, "duration_seconds": None,
     }
 
@@ -93,9 +94,16 @@ def process(filename: str, content: bytes, extract=extract_invoice, db: Database
         rules = settings.load(db)
         # Locked, so two copies of one invoice cannot both miss each other.
         with locked(db) as ledger:
-            checks = run_checks(invoice, file_hash, vendors, orders, storage.read(ledger), result, rules=rules)
+            history = storage.read(ledger)
+            key = vendor_key(identify_vendor(invoice, vendors)[0], invoice)
+            result["correction"] = followup.find(invoice, key, file_hash, history, source)
+            checks = run_checks(invoice, file_hash, vendors, orders, history, result, rules=rules)
             conclude(*decide(checks))
             storage.write(ledger, seq, result)
+            # Only a correction that changed what was asked for takes over by itself. Otherwise a person decides first.
+            if result["status"] != Status.REJECTED and any(c.name == "correction" and c.status == "passed" for c in checks):
+                original = followup.original_of(result, history)
+                storage.write(ledger, _number(original["run_id"]), followup.replace(original, result))
         return result
     except DatabaseError as error:
         return finish(Status.PROCESSING_ERROR, f"The invoice history is unavailable: {error}")
@@ -138,8 +146,10 @@ def run_checks(invoice: Invoice, file_hash: str, vendors, orders, history, resul
     result["vendor_key"] = key
     # When an older run is reviewed, a later copy that was rejected is not a reason to stop it.
     seen = [r for r in history if r["status"] != Status.REJECTED or _number(r["run_id"]) < _number(result["run_id"])]
+    original = followup.original_of(result, history)  # the version this one corrects is expected to look like it
+    seen = [r for r in seen if not original or r["run_id"] != original["run_id"]]
     # Duplicates come first, so a repeat is the first thing reported. Finding the supplier above only tells whose number it is.
-    checks = [duplicate_check(invoice, key, file_hash, seen), *validate(invoice), identity, tax_id_check(invoice, vendor)]
+    checks = [duplicate_check(invoice, key, file_hash, seen), *([followup.check(result, original, invoice)] if original else []), *validate(invoice), identity, tax_id_check(invoice, vendor)]
     if vendor:
         checks += [vendor_status_check(vendor), *supplier_detail_checks(invoice, vendor)]
     checks += company_checks(invoice, po_references(invoice), rules)

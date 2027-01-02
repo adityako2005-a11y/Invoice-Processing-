@@ -6,7 +6,7 @@ import pandas as pd
 from . import theme
 
 # What each one is drawn in, by its name in the palette
-COLOURS = {"Approved": "good", "Pending review": "warn", "Rejected": "bad", "Could not process": "quiet"}
+COLOURS = {"Approved": "good", "Pending review": "warn", "Rejected": "bad", "Replaced": "violet", "Could not process": "quiet"}
 
 ORDER_COLOURS = {"Open, not invoiced": "busy", "Open, partly invoiced": "warn", "Open, fully used": "good",
                  "Cancelled": "bad", "Closed": "violet", "On hold": "quiet"}

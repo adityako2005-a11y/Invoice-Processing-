@@ -55,6 +55,20 @@ The questions are asked in this order, and the first answer decides:
 - The GST status comes from your records, not from the government. The app does not check that a GSTIN is valid or
   active; that needs the GST portal or a paid lookup service.
 
+## Corrected invoices
+
+After sending the draft vendor email, press **Mark as sent** and the invoice waits for the vendor. A corrected PDF that comes
+back by email, or is uploaded by hand, is recognised by its supplier and invoice number (or the reference in the subject).
+
+- Every check runs again. If all pass, the correction is approved and the first version becomes **Replaced**, so it can no
+  longer be approved. If the fix is not right yet, the correction takes its place in the review queue.
+- A person decides if anything else changed, such as the bank account or a quantity nobody asked about, or if the reply came
+  from another address. New dates and recalculated totals are expected. The first version then stays open until that decision.
+- An approved invoice is never replaced, and a reply without a PDF is not read.
+- The reply must reach the connected mailbox, so send the email from that account.
+
+`edge_pack/corrected_replies/` has replies to try: a correct one for edge cases 16 and 17, and one for 17 with a changed bank account.
+
 ## Settings
 
 - **Approval rules:** the price and amount tolerance (2% unless changed, for every purchase order). Off or unchanged

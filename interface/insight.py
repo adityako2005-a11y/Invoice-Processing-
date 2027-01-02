@@ -9,13 +9,13 @@ from apkit.models import PurchaseOrder
 from apkit.rules import allocated, billed_amounts
 
 LABELS = {"approved": "Approved", "pending_review": "Pending review", "rejected": "Rejected",
-          "processing_error": "Could not process"}
+          "replaced": "Replaced", "processing_error": "Could not process"}
 
 # Every check, under the stage of the workflow it belongs to, in the order they run.
 STAGES = {
     "Duplicate detection": {"duplicate": "Duplicate check"},
     "Data validation": {
-        "mandatory_fields": "Required fields", "legibility": "Legibility", "single_invoice": "Single invoice",
+        "correction": "Changes in the corrected invoice", "mandatory_fields": "Required fields", "legibility": "Legibility", "single_invoice": "Single invoice",
         "invoice_date": "Invoice date", "line_arithmetic": "Line totals", "subtotal": "Subtotal",
         "total": "Invoice total", "tax": "Tax calculation", "document_instructions": "Text aimed at an AI",
         "vendor_identity": "Supplier identity", "vendor_status": "Supplier status",
@@ -42,6 +42,7 @@ EXCEPTIONS = {
     "Missing or unclear data": {"mandatory_fields", "legibility", "single_invoice", "invoice_date"},
     "Suspicious document": {"document_instructions"},
     "Above approval limit": {"approval_limit"},
+    "Unexpected change": {"correction"},
 }
 NOT_AN_INVOICE = "Not an invoice"
 UNREADABLE = "File or service error"
@@ -107,7 +108,7 @@ def exceptions(run: dict) -> list[str]:
 # What the Invoices page can be narrowed to, and what each one means.
 CATEGORIES = {
     "All": ("Every invoice received.", lambda r: True),
-    "Processed": ("Settled: approved or rejected, by the rules or by a person.", lambda r: r["status"] in ("approved", "rejected")),
+    "Processed": ("Settled: approved, rejected or replaced by a corrected version.", lambda r: r["status"] in ("approved", "rejected", "replaced")),
     "Under review": ("Waiting for a person to decide.", lambda r: r["status"] == "pending_review"),
     "Approved": ("Passed the checks, or cleared by a reviewer. Nothing has been paid.", lambda r: r["status"] == "approved"),
     "Rejected": ("Turned down by the rules or by a reviewer.", lambda r: r["status"] == "rejected"),
@@ -183,7 +184,7 @@ def waiting_by_vendor(history: list[dict]) -> list[dict]:
 
 
 def went_to_review(run: dict) -> bool:
-    return run["status"] == "pending_review" or bool(run.get("review"))
+    return run["status"] in ("pending_review", "replaced") or bool(run.get("review"))
 
 
 def efficiency(history: list[dict]) -> dict:

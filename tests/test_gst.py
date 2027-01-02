@@ -187,7 +187,7 @@ def test_the_status_survives_export_and_upload():
 
 
 def held(reading, checks=("vendor_tax_id",)):
-    return {"status": "pending_review", "invoice": reading.model_dump(), "email": None,
+    return {"run_id": "RUN-2026-0001", "status": "pending_review", "invoice": reading.model_dump(), "email": None,
             "checks": [{"name": name, "status": "failed", "detail": "Why."} for name in checks]}
 
 

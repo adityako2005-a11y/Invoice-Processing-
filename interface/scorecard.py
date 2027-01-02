@@ -41,8 +41,8 @@ class Card(NamedTuple):
 
     @property
     def first_time(self) -> float | None:
-        """The share approved without a person. None before the first invoice."""
-        return sum(r["status"] == "approved" and not r.get("review") for r in self.runs) / len(self.runs) if self.runs else None
+        """The share approved without a person or a corrected version. None before the first invoice."""
+        return sum(r["status"] == "approved" and not r.get("review") and not r.get("correction") for r in self.runs) / len(self.runs) if self.runs else None
 
     @property
     def gap(self) -> float | None:

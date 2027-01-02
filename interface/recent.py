@@ -6,10 +6,10 @@ from html import escape
 from . import components, insight
 from .text import money, number
 
-TONES = {"approved": "green", "pending_review": "orange", "rejected": "red", "processing_error": "gray"}
-SYMBOLS = {"approved": "check", "pending_review": "clock", "rejected": "x", "processing_error": "alert"}
+TONES = {"approved": "green", "pending_review": "orange", "rejected": "red", "replaced": "violet", "processing_error": "gray"}
+SYMBOLS = {"approved": "check", "pending_review": "clock", "rejected": "x", "replaced": "check", "processing_error": "alert"}
 KIND_TONES = {"Duplicate invoice": "yellow", "Amount discrepancy": "red", "Vendor problem": "orange", "PO mismatch": "violet",
-              "Missing or unclear data": "blue", "Suspicious document": "red", "Above approval limit": "violet"}
+              "Missing or unclear data": "blue", "Suspicious document": "red", "Above approval limit": "violet", "Unexpected change": "red"}
 OPEN, REVIEW, VENDOR = "Open invoice", "Review and decide", "Show this vendor only"
 
 

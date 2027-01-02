@@ -98,9 +98,11 @@ def panels(runs: list[dict], weekly: bool) -> None:
         st.html(components.flow(insight.flow(runs)))
     grid = st.grid(3, min_column_width=235)
     counts = {s: sum(r["status"] == s for r in runs) for s in insight.LABELS}
+    if not counts["replaced"]:  # only worth a line once it has happened
+        del counts["replaced"]
     with grid.cell(column_span=2), st.card("Processing trend", caption="Invoices per week" if weekly else "Invoices per day"):
         st.altair_chart(charts.trend(insight.trend(runs, weekly, least=7), weekly, HEIGHT), alt="Invoices per period by outcome")
-        st.html(components.colour_key())
+        st.html(components.colour_key(counts))
     with grid.cell(), st.card("Outcomes", caption="Where each invoice stands now"):
         st.html(components.split(counts) + components.breakdown([(s, str(n), f"{n / len(runs):.0%}") for s, n in counts.items()]))
         values = Counter()
