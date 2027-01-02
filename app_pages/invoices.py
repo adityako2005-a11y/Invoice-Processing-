@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import streamlit as st
 
-from interface import components, data, insight, record, register, shell
+from interface import components, data, finance_panel, insight, record, register, shell
 
 PERIODS = {"Any date": None, "Last 7 days": 7, "Last 30 days": 30, "Last 90 days": 90}
 history = data.history()
@@ -26,6 +26,8 @@ def listing() -> None:
         if st.button("Process an invoice", type="primary"):
             st.switch_page(shell.PROCESS)
         return
+    with action:
+        finance_panel.button()
     counts = {name: sum(map(belongs, history)) for name, (_, belongs) in insight.CATEGORIES.items()}
     # The totals are the category tabs too, so each figure appears once
     category = st.segmented_control("Category", list(insight.CATEGORIES), default="All", required=True, key="invoice_category",

@@ -4,7 +4,7 @@ import streamlit as st
 
 from apkit import inbox, refdata, settings, storage
 from apkit.database import is_postgres
-from interface import components, data, documents, jobs, shell, tables, theme, watcher
+from interface import components, data, documents, finance_panel, jobs, shell, tables, theme, watcher
 from interface.text import plain
 
 db = storage.DEFAULT_DB
@@ -117,3 +117,5 @@ shell.header("Manage", "Settings", "Rules, email, data and appearance. Changes a
 for tab, content in zip(st.tabs(["Approval rules", "Email", "Data", "Appearance"]), (rules, email, stored, appearance)):
     with tab:
         content()
+        if content is email:
+            finance_panel.panel()

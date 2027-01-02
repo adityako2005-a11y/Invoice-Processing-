@@ -114,6 +114,25 @@ MAIL_ADDRESS = "your-invoices@gmail.com"
 MAIL_APP_PASSWORD = "the 16-letter app password"
 ```
 
+## Daily email to finance
+
+One email a day tells the finance team which invoices were approved since the last one: supplier, invoice number, purchase order,
+dates, amount, who approved it and the total. **A person reviews and sends every one.** Press **Email finance** on the
+**Invoices** page, or **Review and send** under **Settings**, **Email**. Then enter the finance address, check the draft, and press **Send to finance**. With the reminder switched on, the dashboard
+shows when the draft is ready each day (18:00 India time unless changed). It is sent from the connected mailbox.
+
+- **Only what was reviewed is sent.** If the list changed in the meantime, nothing goes and the draft has to be opened again.
+- **Only approved invoices, once each.** Each is claimed in the database before sending, so two people cannot send it twice. An
+  approval after the email goes in the next one. Who sent it, when and to whom is in each invoice's audit trail.
+- **A different address than last time** is pointed out before sending. Anyone who can open the app can send this email, so set
+  a passcode (`APP_PASSCODE`) on a public copy.
+- **No bank details are included.** Finance is told to pay only the account in its own records. An invoice that a reviewer approved
+  despite a failed check says so, and a changed bank account asks for a phone call first.
+- **Credit notes** are listed as amounts to deduct.
+- **If sending fails,** the invoices stay in the draft. If the connection drops halfway, a person checks the Sent folder first,
+  because a second copy could cause a second payment.
+- Render's free plan blocks sending (ports 465 and 587), so there it needs a paid plan.
+
 ## Purchase orders
 
 Purchase orders live in a spreadsheet, `data/purchase_orders.xlsx`. Under **Manage spreadsheet** on the **Purchase Orders** page you can
@@ -270,6 +289,9 @@ A copy of each processed PDF is kept so reviewers can see the original. **Reset 
 | `apkit/database.py`, `apkit/storage.py` | SQLite or PostgreSQL; run records |
 | `apkit/extraction.py` | Claude reads the PDF |
 | `apkit/mailbox.py`, `apkit/inbox.py` | Reads the mailbox; decides which attachments to process |
+| `apkit/finance.py` | Which approvals finance has been told about, and sending the daily email |
+| `interface/finance_email.py` | The text of that email |
+| `interface/finance_panel.py` | Reviewing and sending it, and the reminder on the dashboard |
 | `interface/watcher.py` | Checks the mailbox in the background |
 | `interface/arrivals.py` | The mailbox card, what needs a person, email activity |
 | `interface/recent.py` | Tags, names and amounts shared by the listing pages |

@@ -121,7 +121,10 @@ def trail(result: dict) -> str:
         steps.append(("Person", LABELS[reviewed["decision"]], f"{reviewed['reviewer']}: {reviewed['reason']}" + (
             f" ({fixed} correction{'' if fixed == 1 else 's'})" if fixed else ""),
             f"{day(reviewed['reviewed_at'])}, {reviewed['reviewed_at'][11:16]} UTC"))
-    elif result["status"] == "pending_review":
+    if (told := result.get("finance")) and told["state"] == "sent":
+        steps.append(("Person", "Finance team told", f"{told['by']} sent the daily email to {', '.join(told['to'])}",
+                      f"{day(told['at'])}, {told['at'][11:16]} UTC"))
+    if result["status"] == "pending_review" and not reviewed:
         steps.append(("Person", "Waiting for a decision", "Nobody has reviewed this yet", ""))
     currency = (invoice or {}).get("currency")
     return '<ol class="trail">' + "".join(

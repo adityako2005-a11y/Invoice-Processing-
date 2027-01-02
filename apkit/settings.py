@@ -5,7 +5,7 @@ import re
 
 from pydantic import BaseModel, Field
 
-from .database import Database, connect
+from .database import Connection, Database, connect
 from .policy import TOLERANCE_PERCENT
 
 
@@ -19,16 +19,25 @@ class Rules(BaseModel):
     # Settings saved by earlier versions may still hold "tax_id_from". It is ignored: GST decides now, not the amount.
 
 
+def get(name: str, default, connection: Connection):
+    """Inside a transaction that is already open."""
+    rows = connection.execute("SELECT value FROM mail_settings WHERE name = ?", (name,)).fetchall()
+    return json.loads(rows[0]["value"]) if rows else default
+
+
+def put(name: str, value, connection: Connection) -> None:
+    connection.execute("INSERT INTO mail_settings VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value",
+                       (name, json.dumps(value)))
+
+
 def read(name: str, default, db: Database):
     with connect(db) as connection:
-        rows = connection.execute("SELECT value FROM mail_settings WHERE name = ?", (name,)).fetchall()
-    return json.loads(rows[0]["value"]) if rows else default
+        return get(name, default, connection)
 
 
 def write(name: str, value, db: Database) -> None:
     with connect(db) as connection:
-        connection.execute("INSERT INTO mail_settings VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value",
-                           (name, json.dumps(value)))
+        put(name, value, connection)
 
 
 def load(db: Database) -> Rules:

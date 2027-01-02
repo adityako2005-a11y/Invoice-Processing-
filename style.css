@@ -81,7 +81,7 @@
 .services span.down { background: var(--bad-bg); }
 
 /* Surfaces */
-.st-key-intake, .st-key-preview, .st-key-queue_table, .st-key-orders_table, .st-key-invoices_table, .st-key-suppliers_table, .st-key-supplier_lists, .st-key-reset_panel, .st-key-rules_panel, .st-key-look_panel, .st-key-gate,.panel, [data-testid="stMetric"],
+.st-key-intake, .st-key-preview, .st-key-queue_table, .st-key-orders_table, .st-key-invoices_table, .st-key-suppliers_table, .st-key-supplier_lists, .st-key-reset_panel, .st-key-rules_panel, .st-key-look_panel, .st-key-finance_panel, .st-key-finance_notice, .st-key-gate,.panel, [data-testid="stMetric"],
 [data-testid="stForm"], [data-testid="stCard"], [class*="st-key-document_"] { background: var(--surface); border-radius: var(--radius); box-shadow: var(--raised); }
 .st-key-intake, .st-key-preview, [class*="st-key-document_"] { padding: 12px 14px 14px; }
 /* The invoice stays in view beside the details */
@@ -824,3 +824,5 @@ button.trow { cursor: pointer; transition: background var(--quick); }
 .st-key-titlerow .tag + .tag { margin-left: 6px; }
 /* Amounts are typed, so the whole box is for the number */
 [class*="st-key-verdict_"] :is([data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"]) { display: none; }
+/* The finance email as it will arrive, on white whatever the theme */
+.mailpreview { background: #fff; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }

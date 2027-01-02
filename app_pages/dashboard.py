@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 import streamlit as st
 
 from apkit import settings, storage
-from interface import charts, components, data, insight, order_register, shell
+from interface import charts, components, data, finance_panel, insight, order_register, shell
 from interface.text import money
 
 HEIGHT = 300
@@ -141,6 +141,7 @@ if not history:
         st.switch_page(shell.PROCESS)
     st.stop()
 start, end = period_picker(slot)
+finance_panel.notice()
 period = [r for r in history if start <= date.fromisoformat(r["uploaded_at"][:10]) <= end]
 if not period:
     st.html('<div class="panel">' + components.empty_state(
