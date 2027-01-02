@@ -145,8 +145,9 @@ def run_checks(invoice: Invoice, file_hash: str, vendors, orders, history, resul
     vendor, identity = identify_vendor(invoice, vendors)
     key = vendor_key(vendor, invoice)
     result["vendor_key"] = key
-    # When an older run is reviewed, a later copy that was rejected is not a reason to stop it.
-    seen = [r for r in history if r["status"] != Status.REJECTED or _number(r["run_id"]) < _number(result["run_id"])]
+    # When an older run is reviewed, a later copy or correction is not a reason to stop it, unless that one was approved.
+    later = (Status.REJECTED, Status.PENDING_REVIEW) if result.get("status") == Status.PENDING_REVIEW else (Status.REJECTED,)
+    seen = [r for r in history if r["status"] not in later or _number(r["run_id"]) < _number(result["run_id"])]
     original = followup.original_of(result, history)  # the version this one corrects is expected to look like it
     seen = [r for r in seen if not original or r["run_id"] != original["run_id"]]
     # Duplicates come first, so a repeat is the first thing reported. Finding the supplier above only tells whose number it is.

@@ -199,7 +199,7 @@ def build_cases() -> list[dict]:
     case("password_protected", document, "The PDF is locked (the password is: secret)", ERROR, "The file cannot be opened; no decision is made", first, pdf=lock(draw(first), "secret"))
 
     case("sent_twice", repeat, "Case 1 again, in a different layout", REJECT, "SDS-9101 was already approved", {**first, "look": "modern"}, fails=["duplicate", "line_match", "amount"], after=1)
-    case("retyped_duplicate", repeat, "Case 5 again, as SDS-91O5 (letter O) with a new date", REVIEW, "Almost the same number, and the same supplier and total",
+    case("retyped_duplicate", repeat, "Case 5 again, as SDS-91O5 (letter O) with a new date", REJECT, "Almost the same number, and the same supplier and total: a duplicate",
          {**keyboards, "number": "SDS-91O5", "day": "2026-12-18"}, fails=["duplicate"], after=5)
     case("credit_note", repeat, "Credit note: 10 of the 80 keyboards in case 5 returned", OK, "Checked against SDS-9105; the PO gets 10 keyboards back",
          bill("SDS", "SDS/CN/39", of(3002, 10), None, day="2026-12-20", title="CREDIT NOTE", credits="SDS-9105"), after=5)
@@ -221,7 +221,7 @@ def build_cases() -> list[dict]:
     case("three_invoices_one_bad", document, "One PDF holding three invoices; the second is 20% too dear", OK, "Separated: BFW-5248 and BFW-5250 are approved, BFW-5249 goes to review",
          bill("BFW", "BFW-5248", of(3045, 11), "PO-3045"), bill("BFW", "BFW-5249", of(3045, 10, unit_price=6480), "PO-3045", day="2026-12-12"),
          bill("BFW", "BFW-5250", of(3045, 8), "PO-3045", day="2026-12-14"), parts=[OK, REVIEW, OK])
-    case("new_number_same_bill", repeat, "Case 7 again under a new number", REVIEW, "Same supplier, date and total: a possible duplicate", {**drills, "number": "RFT-499"}, fails=["duplicate"], after=7)
+    case("new_number_same_bill", repeat, "Case 7 again under a new number", REJECT, "Same supplier, date and total: a duplicate", {**drills, "number": "RFT-499"}, fails=["duplicate"], after=7)
     case("credit_too_large", repeat, "Credit for 18 drills; case 7 billed 15", REVIEW, "More is credited than was ever billed",
          bill("RFT", "RFT/CN/50", of(3008, 18, unit_price=4161.5), None, day="2026-12-20", title="CREDIT NOTE", credits="RFT-407"), fails=["credit_amount", "credit_lines"], after=7)
     return cases

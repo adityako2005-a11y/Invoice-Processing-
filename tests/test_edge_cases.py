@@ -333,9 +333,9 @@ def test_every_repeat_is_flagged_even_after_a_rejection(tmp_path):
     assert insight.duplicate_of(first) is None
     review(first["run_id"], "Asha", False, "Too expensive", db=db)
     second = run(db, name, SAMPLES[name])
-    assert second["status"] == "pending_review" and insight.duplicate_of(second) == first["run_id"]
+    assert second["status"] == "rejected" and insight.duplicate_of(second) == first["run_id"]
     assert "already rejected" in second["message"] and "Duplicate flag" in components.decision(second)
-    assert insight.duplicate_of(run(db, name, SAMPLES[name])) == second["run_id"]
+    assert insight.duplicate_of(run(db, name, SAMPLES[name])) == first["run_id"]  # the first one, not the repeat of it
 
 
 def test_a_corrected_invoice_after_a_rejection_is_only_noted(tmp_path):
@@ -351,6 +351,6 @@ def test_a_corrected_invoice_after_a_rejection_is_only_noted(tmp_path):
 def test_a_rejected_copy_does_not_stop_the_original(tmp_path):
     db, name = tmp_path / "r.db", "05_over_tolerance.pdf"
     first, copy = run(db, name, SAMPLES[name]), run(db, name, SAMPLES[name])
-    review(copy["run_id"], "Asha", False, "Copy", db=db)
+    assert copy["status"] == "rejected"
     approved = review(first["run_id"], "Asha", True, "Agreed by phone", db=db)
     assert approved["status"] == "approved" and "duplicate" not in approved["review"]["overridden_checks"]

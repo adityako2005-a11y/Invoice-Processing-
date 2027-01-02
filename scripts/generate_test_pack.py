@@ -337,7 +337,7 @@ def build_cases() -> list[dict]:
 
     repeat = "Duplicates and credits"
     case("sent_twice", repeat, "Case 1 again, in a different layout", REJECT, "AST/26/1001 was already approved", {**first, "look": "modern"}, fails=["duplicate", "line_match", "amount"], after=1)
-    case("retyped_duplicate", repeat, "Case 5 again, as AST/26/1OO5 (letter O) with a new date", REVIEW, "Almost the same number, and the same supplier and total",
+    case("retyped_duplicate", repeat, "Case 5 again, as AST/26/1OO5 (letter O) with a new date", REJECT, "Almost the same number, and the same supplier and total: a duplicate",
          {**monitors, "number": "AST/26/1OO5", "day": "2026-12-18"}, fails=["duplicate"], after=5)
     case("credit_note", repeat, "Credit note: 4 of the 20 monitors in case 5 returned", OK, "Checked against AST/26/1005; the PO gets 4 monitors back",
          bill("AST", "AST/CN/39", of(2005, 4), None, day="2026-12-20", title="CREDIT NOTE", credits="AST/26/1005"), after=5)

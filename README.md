@@ -14,7 +14,7 @@ All sample companies and documents are invented.
    each one gets its own run.
 2. **Extraction:** Claude transcribes the fields. Absent values stay empty; unclear ones are flagged.
 3. **Duplicates:** checked before anything else, against every earlier invoice, including near-identical invoice
-   numbers. The remaining checks still run, so a reviewer sees everything.
+   numbers. Every duplicate is rejected, never sent for review. The remaining checks still run, so a reviewer sees everything.
 4. **Validation:** mandatory fields, dates and arithmetic. Text aimed at an AI, visible or hidden, is never
    followed and sends the invoice to review.
 5. **Supplier:** vendor list, tax ID, bank account and vendor status. The supplier's GSTIN is judged as set out under **Supplier GSTIN** below.
@@ -59,7 +59,7 @@ The questions are asked in this order, and the first answer decides:
 
 A corrected PDF, by email or uploaded by hand, is recognised by its supplier and invoice number when the earlier version was
 held or rejected and the new one changes a value that was found wrong. It is labelled **Corrected version**, not a duplicate. A
-copy that puts nothing right is still a duplicate.
+copy that puts nothing right is a duplicate, and is rejected.
 
 After sending the draft vendor email, press **Mark as sent** to show that the invoice is waiting for the vendor. The reply is then
 also recognised by the reference in its subject, and must come from the address you wrote to.
@@ -188,7 +188,7 @@ payment terms in Settings (30 days after the invoice date) and marked as such. I
 On a pending invoice a reviewer can correct any value that was read: supplier, number, dates, currency, PO (one for each
 line, if needed), amounts, taxes, bank account and every line item. They can also give an exchange rate or the invoice a credit
 note reduces, then approve or reject it with a reason. Approving runs every check again. The original decision, the corrections and any
-accepted exceptions stay on the record. An invoice seen before, even one that was rejected, gets a duplicate flag that
+accepted exceptions stay on the record. An invoice seen before, even one that was rejected, is rejected with a duplicate flag that
 names the earlier run. A reviewer cannot approve a confirmed duplicate, a blocked or
 unapproved supplier, a cancelled or unmatched PO, a currency mismatch, or missing mandatory fields.
 

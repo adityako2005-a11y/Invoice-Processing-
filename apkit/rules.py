@@ -114,10 +114,14 @@ def similar_number(a: Optional[str], b: Optional[str]) -> bool:
 
 
 def duplicate_check(invoice: Invoice, key: str, file_hash: str, history: List[dict]) -> Check:
-    """Compares with other runs of the same kind.
+    """Compares with other runs of the same kind. Any repeat is rejected, so the same bill is never in front of a person twice.
 
     A rejected one counts only if nothing has changed: suppliers are expected to correct an invoice and send it again.
+    One that was itself a repeat does not count, because what it repeated is in the history too.
     """
+    def repeat(detail: str) -> Check:
+        return _check("duplicate", False, detail, rejects=True)
+
     number = normalise_ref(invoice.invoice_number)
     priors = [r for r in history if r["status"] in (Status.APPROVED, Status.PENDING_REVIEW) and r.get("invoice")
               and r["invoice"]["document_type"] == invoice.document_type]
@@ -130,36 +134,32 @@ def duplicate_check(invoice: Invoice, key: str, file_hash: str, history: List[di
             continue
         same_total = old["total_amount"] == invoice.total_amount
         if run["status"] == Status.APPROVED and same_total:
-            return _check("duplicate", False, f"Duplicate of invoice {old['invoice_number']}, already approved in "
-                                              f"{run['run_id']}.", rejects=True)
+            return repeat(f"Duplicate of invoice {old['invoice_number']}, already approved in {run['run_id']}.")
         if same_total:
-            return _check("duplicate", False, f"The same invoice is already awaiting review in {run['run_id']}.")
+            return repeat(f"The same invoice is already awaiting review in {run['run_id']}.")
         if run["file_hash"] == file_hash:
-            return _check("duplicate", False, f"The same file was already processed in {run['run_id']}, but its total was read "
-                                              "differently. Confirm which one is right.")
-        return _check("duplicate", False, f"Invoice number {invoice.invoice_number} was seen in {run['run_id']} "
-                                          "with a different total. Confirm which version is valid.")
+            return repeat(f"The same file was already processed in {run['run_id']}.")
+        return repeat(f"Invoice number {invoice.invoice_number} was seen in {run['run_id']} with a different total.")
 
     for run in priors:
         old = run["invoice"]
         if (run.get("vendor_key") == key and invoice.total_amount is not None
                 and old["total_amount"] == invoice.total_amount and old["invoice_date"] == invoice.invoice_date):
-            return _check("duplicate", False, f"Possible duplicate: same supplier, date and total as "
-                                              f"{run['run_id']}, but a different invoice number.")
+            return repeat(f"Duplicate: same supplier, date and total as {run['run_id']}, but a different invoice number.")
         if (run.get("vendor_key") == key and invoice.total_amount is not None
                 and old["total_amount"] == invoice.total_amount
                 and similar_number(invoice.invoice_number, old["invoice_number"])):
-            return _check("duplicate", False, f"Possible duplicate: same supplier and total as {run['run_id']}, and invoice "
-                                              f"number {invoice.invoice_number} is almost the same as "
-                                              f"{old['invoice_number']}.")
+            return repeat(f"Duplicate: same supplier and total as {run['run_id']}, and invoice number {invoice.invoice_number} "
+                          f"is almost the same as {old['invoice_number']}.")
 
     for run in history:
         if run["status"] != Status.REJECTED or not run.get("invoice") or run["invoice"]["document_type"] != invoice.document_type:
             continue
+        if any(c["name"] == "duplicate" and c["status"] == "failed" for c in run["checks"]):
+            continue
         same_number = number and run.get("vendor_key") == key and normalise_ref(run["invoice"]["invoice_number"]) == number
         if run["file_hash"] == file_hash or (same_number and run["invoice"]["total_amount"] == invoice.total_amount):
-            return _check("duplicate", False, f"The same invoice was already rejected in {run['run_id']}. Check that the reason "
-                                              "for rejecting it no longer applies.")
+            return repeat(f"The same invoice was already rejected in {run['run_id']}.")
         if same_number:
             return Check(name="duplicate", status="warning", detail=(
                 f"An earlier version of this invoice, with a different total, was rejected in {run['run_id']}."))

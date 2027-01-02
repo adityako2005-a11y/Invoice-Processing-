@@ -59,12 +59,11 @@ def test_unapproved_vendor_cannot_be_cleared(tmp_path):
         review(pending(db, "12_unapproved_vendor.pdf"), "Asha", True, "Trust me", {}, db)
 
 
-def test_only_one_of_two_pending_copies_can_be_cleared(tmp_path):
+def test_a_second_copy_never_waits_beside_the_first(tmp_path):
     db = tmp_path / "r.db"
-    first, second = (pending(db, "05_over_tolerance.pdf") for _ in range(2))
-    review(first, "Asha", True, "Price rise agreed", {}, db)
-    with pytest.raises(ReviewError, match="Duplicate"):
-        review(second, "Asha", True, "Price rise agreed", {}, db)
+    first = pending(db, "05_over_tolerance.pdf")
+    assert run(db, "05_over_tolerance.pdf", SAMPLES["05_over_tolerance.pdf"])["status"] == "rejected"
+    assert review(first, "Asha", True, "Price rise agreed", {}, db)["status"] == "approved"
 
 
 def test_a_decision_is_final(tmp_path):

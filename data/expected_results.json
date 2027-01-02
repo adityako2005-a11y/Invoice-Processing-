@@ -206,7 +206,7 @@
     }
   },
   "25_retyped_duplicate.pdf": {
-    "expected_status": "pending_review",
+    "expected_status": "rejected",
     "reason": "BRL-0921 again with a letter O and a new date (process 08 first)",
     "expected_fields": {
       "invoice_number": "BRL-O921",

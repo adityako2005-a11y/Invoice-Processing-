@@ -166,11 +166,11 @@ def test_second_instalment_uses_the_balance_left_by_the_first(tmp_path):
     assert {"amount", "line_match"} <= failed(third)
 
 
-def test_changed_total_on_a_known_number_goes_to_review(tmp_path):
+def test_changed_total_on_a_known_number_is_rejected(tmp_path):
     db = tmp_path / "c.db"
     run(db, "01_clean_laptops.pdf", SAMPLES["01_clean_laptops.pdf"])
     result = run(db, "04_duplicate_resent.pdf", truth("INV-501", "PO-1001", quantity=1))
-    assert result["status"] == "pending_review"
+    assert result["status"] == "rejected"
     assert "duplicate" in failed(result)
 
 

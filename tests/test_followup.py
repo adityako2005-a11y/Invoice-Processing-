@@ -82,7 +82,8 @@ def test_rejecting_the_reply_leaves_the_original_waiting(asked):
     db, held = asked
     review(reply(db, good(), sender="x@y.example")["run_id"], "Asha", False, "Not genuine", {}, db)
     assert followup.waiting(saved(db, held))
-    assert reply(db, good(), name="03_different_layout.pdf")["status"] == "pending_review"  # a rejected twin is still looked at
+    assert reply(db, good(), name="03_different_layout.pdf")["status"] == "rejected"  # the same again
+    assert followup.waiting(saved(db, held))
 
 
 def test_an_upload_by_hand_is_recognised_too(asked):
@@ -179,15 +180,15 @@ def test_an_approved_invoice_is_never_replaced(asked):
     db, held = asked
     review(held, "Asha", True, "Agreed", {}, db)
     result = reply(db, good())
-    assert result["status"] == "pending_review" and result["correction"] is None and saved(db, held)["status"] == "approved"
+    assert result["status"] == "rejected" and result["correction"] is None and saved(db, held)["status"] == "approved"
 
 
-def test_a_correction_counts_as_a_repeat_once_the_original_is_approved(asked):
+def test_a_correction_cannot_be_approved_once_the_original_is(asked):
     db, held = asked
     late = reply(db, good(), sender="x@y.example")
     review(held, "Asha", True, "Agreed", {}, db)
-    done = review(late["run_id"], "Asha", True, "Agreed", {}, db)
-    assert "duplicate" in done["review"]["overridden_checks"]  # accepted by a person, and on the record
+    with pytest.raises(ReviewError, match="SIC-7781"):  # both would be paid
+        review(late["run_id"], "Asha", True, "Agreed", {}, db)
     assert saved(db, held)["status"] == "approved"
 
 
