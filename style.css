@@ -309,9 +309,9 @@ h4.label { font-size: 13px; font-weight: 600; color: var(--ink); margin: 2px 0 6
 .regrow .used b { display: block; height: 100%; background: var(--teal); }
 .regrow.orders.head .used { display: block; }
 /* And for suppliers, whose names are longer than a number */
-.st-key-suppliers_table .invname.lead { width: 196px; }
+.st-key-suppliers_table .invname.lead { width: 250px; }
 [class*="st-key-sup_open_"] button p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.regrow.suppliers { grid-template-columns: 88px 54px 118px 96px minmax(158px, 1fr) 72px; gap: 10px; }
+.regrow.suppliers { grid-template-columns: 60px 130px 104px minmax(158px, 1fr) 76px; gap: 10px; }
 .regrow.suppliers .why { padding-left: 8px; }
 .st-key-supplier_problems .meters.bars { columns: 1; }
 .regrow.suppliers.head .used { display: block; font-size: 12px; }

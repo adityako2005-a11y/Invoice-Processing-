@@ -8,12 +8,11 @@ import streamlit as st
 
 from . import shell
 from .recent import KIND_TONES, ROWS_OPEN, _tag
-from .scorecard import SAME, UNLISTED, Card, gap_text
+from .scorecard import SAME, Card, gap_text
 from .text import plain
 
 PAGE_SIZE = 10
 OPEN, INVOICES, ORDERS = "Open scorecard", "See its invoices", "See its purchase orders"
-TONES = {"Approved": "green", "Unapproved": "orange", "Blocked": "red", UNLISTED: "gray"}
 # The order here is the order of the cards
 CATEGORIES = {
     "All": lambda c: True,
@@ -37,7 +36,7 @@ def label(name: str, count: int) -> str:
 
 
 def _columns() -> str:
-    return ('<div class="regrow suppliers head"><span class="state">Status</span><span class="sum">Invoices</span>'
+    return ('<div class="regrow suppliers head"><span class="sum">Invoices</span>'
             '<span class="used" title="Approved without a person">Approved first time</span>'
             '<span class="sum" title="Billed prices against the purchase orders">Price difference</span>'
             '<span class="why">Most common problem</span><span class="sum">Open orders</span></div>')
@@ -52,7 +51,7 @@ def _row(card: Card) -> str:
         kind, count = problems[0]
         problem = _tag(kind, KIND_TONES.get(kind, "gray")) + (f'<span class="tag gray">{count}</span>' if count > 1 else "")
     listed = escape(", ".join(f"{kind}: {count}" for kind, count in problems))
-    return (f'<div class="regrow suppliers" title="Open this scorecard"><span class="state">{_tag(card.status, TONES[card.status])}</span>'
+    return (f'<div class="regrow suppliers" title="Open this scorecard">'
             f'<span class="sum">{len(card.runs)}</span>{used}<span class="sum">{gap_text(card.gap)}</span>'
             f'<span class="why" title="{listed}">{problem}</span><span class="sum">{len(card.open_orders)}</span></div>')
 
@@ -113,7 +112,7 @@ def show(cards: list[Card]) -> None:
         for card in shown:
             with st.container(key=f"regline_{card.key}", horizontal=True, vertical_alignment="center", gap="small"):
                 st.checkbox(f"Select {plain(card.name)}", key=f"sup_pick_{card.key}", label_visibility="collapsed")
-                st.button(plain(card.name), type="tertiary", key=f"sup_open_{card.key}", width=196, help="Open this scorecard",
+                st.button(plain(card.name), type="tertiary", key=f"sup_open_{card.key}", width=250, help="Open this scorecard",
                           on_click=_open, args=(card.key,))
                 st.html(_row(card))
                 key = f"sup_menu_{card.key}"
